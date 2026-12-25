@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#211044">
+
+  <title>ADNEXA | Advertising Without Borders</title>
+
+  <meta name="description" content="ADNEXA is a global advertising platform for individuals, businesses and companies worldwide.">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f6fb;
+      color: #242033;
+    }
+
+    header {
+      background: #211044;
+      color: white;
+      padding: 18px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: white;
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .header-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 7px;
+      padding: 11px 18px;
+      font-weight: bold;
+    }
+
+    .login {
+      background: transparent;
+      color: white;
+      border: 1px solid white;
+    }
+
+    .register {
+      background: #37c98b;
+      color: #102b21;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #211044, #49318b);
+      color: white;
+      text-align: center;
+      padding: 90px 20px;
+    }
+
+    .hero h1 {
+      font-size: 42px;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: #e2dafa;
+      margin-bottom: 30px;
+    }
+
+    .search-box {
+      background: white;
+      max-width: 750px;
+      margin: auto;
+      padding: 10px;
+      border-radius: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .search-button {
+      background: #37c98b;
+      color: #102b21;
+    }
+
+    .section {
+      padding: 55px 6%;
+    }
+
+    .section h2 {
+      text-align: center;
+      font-size: 27px;
+      margin-bottom: 30px;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 18px;
+    }
+
+    .category {
+      background: white;
+      padding: 25px 15px;
+      text-align: center;
+      border-radius: 12px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+      font-weight: bold;
+    }
+
+    .category span {
+      display: block;
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .feature {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .feature h3 {
+      margin-bottom: 12px;
+      color: #49318b;
+    }
+
+    .feature p {
+      color: #777;
+      line-height: 1.7;
+    }
+
+    .cta {
+      background: #eee9fa;
+      text-align: center;
+      padding: 55px 20px;
+    }
+
+    .cta h2 {
+      margin-bottom: 15px;
+    }
+
+    .cta p {
+      margin-bottom: 22px;
+      color: #625a73;
+    }
+
+    footer {
+      background: #211044;
+      color: white;
+      padding: 35px 6%;
+      text-align: center;
+    }
+
+    footer p {
+      margin: 10px 0;
+      color: #d3cce4;
+    }
+
+    footer a {
+      color: white;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        justify-content: center;
+      }
+
+      .hero h1 {
+        font-size: 30px;
+      }
+
+      .search-box {
+        flex-direction: column;
+      }
+
+      .search-box button {
+        width: 100%;
+      }
+
+      nav {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ADNEXA</div>
+
+  <nav>
+    <a href="/">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#features">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="header-buttons">
+    <button class="login" type="button">Login</button>
+    <button class="register" type="button">Register</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Advertising Without Borders</h1>
+
+  <p>
+    Connect your business with the world.
+    Advertise globally with ADNEXA.
+  </p>
+
+  <div class="search-box">
+    <input type="search" placeholder="Search advertisements...">
+    <button class="search-button" type="button">Search</button>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <h2>Explore Categories</h2>
+
+  <div class="categories">
+
+    <div class="category">
+      <span>🏠</span>
+      Real Estate
+    </div>
+
+    <div class="category">
+      <span>🚗</span>
+      Vehicles
+    </div>
+
+    <div class="category">
+      <span>📱</span>
+      Technology
+    </div>
+
+    <div class="category">
+      <span>🛋️</span>
+      Home & Furniture
+    </div>
+
+    <div class="category">
+      <span>👔</span>
+      Fashion
+    </div>
+
+    <div class="category">
+      <span>💼</span>
+      Jobs
+    </div>
+
+    <div class="category">
+      <span>🛠️</span>
+      Services
+    </div>
+
+    <div class="category">
+      <span>🎓</span>
+      Education
+    </div>
+
+    <div class="category">
+      <span>🏢</span>
+      Business
+    </div>
+
+    <div class="category">
+      <span>🌍</span>
+      Other
+    </div>
+
+  </div>
+</section>
+
+<section class="section" id="features">
+  <h2>Why Choose ADNEXA?</h2>
+
+  <div class="features">
+
+    <div class="feature">
+      <h3>🌍 Global Reach</h3>
+      <p>Reach customers and businesses across different countries.</p>
+    </div>
+
+    <div class="feature">
+      <h3>📢 Easy Advertising</h3>
+      <p>Create and publish advertisements through your account.</p>
+    </div>
+
+    <div class="feature">
+      <h3>💼 Business Growth</h3>
+      <p>Promote your products, services and business worldwide.</p>
+    </div>
+
+    <div class="feature">
+      <h3>🔒 Secure Platform</h3>
+      <p>A platform designed with user security and privacy in mind.</p>
+    </div>
+
+  </div>
+</section>
+
+<section class="cta">
+  <h2>Ready to Advertise Worldwide?</h2>
+  <p>Join ADNEXA and introduce your business to the world.</p>
+  <button class="register" type="button">Get Started</button>
+</section>
+
+<footer id="contact">
+  <h2>ADNEXA</h2>
+  <p>Advertising Without Borders</p>
+
+  <p>
+    <a href="#categories">Categories</a>
+    <a href="#features">About Us</a>
+    <a href="#contact">Contact</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms</a>
+  </p>
+
+  <p>© 2026 ADNEXA. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
