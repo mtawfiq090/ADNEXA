@@ -8,6 +8,7 @@ const helmet = require("helmet");
 const path = require("path");
 
 const authRoutes = require("./routes/auth");
+const emailRoutes = require("./routes/email");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
