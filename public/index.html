@@ -9,44 +9,56 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f7f6fb;color:#242033}
-header{background:#211044;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+header{background:#211044;color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
 .logo{font-size:27px;font-weight:bold;letter-spacing:2px}
 nav{display:flex;gap:18px;flex-wrap:wrap}
 nav a{color:white;text-decoration:none}
-button{cursor:pointer;border:0;border-radius:7px;padding:12px 18px;font-weight:bold}
+button{cursor:pointer;border:0;border-radius:7px;padding:12px 17px;font-weight:bold}
+button:disabled{opacity:.6;cursor:not-allowed}
 .login{background:transparent;color:white;border:1px solid white}
 .register,.primary{background:#37c98b;color:#102b21}
-.hero{background:linear-gradient(135deg,#211044,#49318b);color:white;text-align:center;padding:75px 20px}
-.hero h1{font-size:40px;margin-bottom:18px}
-.hero p{font-size:17px;margin-bottom:25px;color:#e2dafa}
-.search-box{background:white;max-width:700px;margin:auto;padding:8px;border-radius:9px;display:flex;gap:8px}
-.search-box input{flex:1;min-width:0;padding:13px;border:0;outline:0}
-.section{padding:50px 6%}
-.section h2{text-align:center;margin-bottom:28px}
+.secondary{background:#211044;color:white}
+.hero{background:linear-gradient(135deg,#211044,#49318b);color:white;text-align:center;padding:65px 20px}
+.hero h1{font-size:40px;margin-bottom:16px}
+.hero p{margin-bottom:25px;color:#e2dafa}
+.search-box{background:white;max-width:850px;margin:auto;padding:8px;border-radius:9px;display:flex;gap:8px}
+.search-box input,.search-box select{flex:1;min-width:0;padding:13px;border:0;outline:0;background:white}
+.section{padding:45px 6%}
+.section h2{text-align:center;margin-bottom:25px}
 .categories,.features,.ads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
-.category,.feature,.ad-card{background:white;padding:22px;border-radius:12px;text-align:center;box-shadow:0 3px 15px #0000000b}
+.category,.feature,.ad-card{background:white;padding:20px;border-radius:12px;text-align:center;box-shadow:0 3px 15px #0000000b}
+.category{cursor:pointer;border:2px solid transparent;transition:.2s}
+.category:hover,.category.active{border-color:#37c98b;transform:translateY(-3px)}
 .category span{display:block;font-size:30px;margin-bottom:10px}
 .feature h3{margin-bottom:10px;color:#49318b}
 .feature p{color:#777;line-height:1.6}
+.ad-card{text-align:left}
+.ad-card h3{margin-bottom:10px;color:#211044}
+.ad-card p{color:#666;line-height:1.5;margin:7px 0}
+.ad-card button{margin-top:12px}
+.price{font-weight:bold;color:#138c60}
 .cta{background:#eee9fa;text-align:center;padding:45px 20px}
 footer{background:#211044;color:white;text-align:center;padding:30px}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:15px}
-.modal-box{background:white;width:100%;max-width:420px;padding:25px;border-radius:13px;max-height:90vh;overflow:auto}
+.modal-box{background:white;width:100%;max-width:450px;padding:25px;border-radius:13px;max-height:90vh;overflow:auto}
 .modal-box h2{margin-bottom:18px;color:#211044}
-.modal-box input{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:7px}
-.modal-box button{width:100%;margin-top:10px}
+.modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font:inherit}
+.modal-box textarea{min-height:110px;resize:vertical}
+.modal-box button.action{width:100%;margin-top:10px}
 .close{float:right;background:#eee;color:#333}
 .message{margin-top:13px;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
-.ad-card{text-align:left}
-.ad-card h3{margin-bottom:10px}
-.ad-card p{color:#666;line-height:1.5}
 .hidden{display:none!important}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.status{font-size:13px;color:#777}
+.empty{text-align:center;color:#777;padding:30px;background:white;border-radius:10px}
+.ad-detail{text-align:left}
 @media(max-width:600px){
  header{justify-content:center}
  nav{justify-content:center}
  .hero h1{font-size:29px}
  .search-box{flex-direction:column}
  .search-box button{width:100%}
+ .section{padding:35px 5%}
 }
 </style>
 </head>
@@ -57,7 +69,7 @@ footer{background:#211044;color:white;text-align:center;padding:30px}
 <div class="logo">ADNEXA</div>
 
 <nav>
-<a href="/">Home</a>
+<a href="#" onclick="goHome(event)">Home</a>
 <a href="#categories">Categories</a>
 <a href="#ads">Advertisements</a>
 <a href="#features">About</a>
@@ -70,7 +82,9 @@ footer{background:#211044;color:white;text-align:center;padding:30px}
 
 <div id="userArea" class="hidden">
 <span id="userName"></span>
-<button onclick="logout()">Logout</button>
+<button class="primary" onclick="openCreateAd()">Post Ad</button>
+<button class="login" onclick="loadMyAds()">My Ads</button>
+<button class="login" onclick="logout()">Logout</button>
 </div>
 </header>
 
@@ -80,6 +94,16 @@ footer{background:#211044;color:white;text-align:center;padding:30px}
 
 <div class="search-box">
 <input id="searchInput" type="search" placeholder="Search advertisements...">
+
+<select id="countryFilter">
+<option value="">All Countries</option>
+<option value="Afghanistan">Afghanistan</option>
+<option value="Iran">Iran</option>
+<option value="Germany">Germany</option>
+<option value="Turkey">Turkey</option>
+<option value="United States">United States</option>
+</select>
+
 <button class="primary" onclick="searchAds()">Search</button>
 </div>
 </section>
@@ -87,42 +111,90 @@ footer{background:#211044;color:white;text-align:center;padding:30px}
 <section class="section" id="categories">
 <h2>Explore Categories</h2>
 
-<div class="categories">
-<div class="category"><span>🏠</span>Real Estate</div>
-<div class="category"><span>🚗</span>Vehicles</div>
-<div class="category"><span>📱</span>Technology</div>
-<div class="category"><span>🛋️</span>Home & Furniture</div>
-<div class="category"><span>👔</span>Fashion</div>
-<div class="category"><span>💼</span>Jobs</div>
-<div class="category"><span>🛠️</span>Services</div>
-<div class="category"><span>🎓</span>Education</div>
-<div class="category"><span>🏢</span>Business</div>
-<div class="category"><span>🌍</span>Other</div>
+<div class="categories" id="categoryList">
+
+<div class="category" data-category="real-estate" onclick="selectCategory(this)">
+<span>🏠</span>Real Estate
+</div>
+
+<div class="category" data-category="vehicles" onclick="selectCategory(this)">
+<span>🚗</span>Vehicles
+</div>
+
+<div class="category" data-category="technology" onclick="selectCategory(this)">
+<span>📱</span>Technology
+</div>
+
+<div class="category" data-category="home-furniture" onclick="selectCategory(this)">
+<span>🛋️</span>Home & Furniture
+</div>
+
+<div class="category" data-category="fashion" onclick="selectCategory(this)">
+<span>👔</span>Fashion
+</div>
+
+<div class="category" data-category="jobs" onclick="selectCategory(this)">
+<span>💼</span>Jobs
+</div>
+
+<div class="category" data-category="services" onclick="selectCategory(this)">
+<span>🛠️</span>Services
+</div>
+
+<div class="category" data-category="education" onclick="selectCategory(this)">
+<span>🎓</span>Education
+</div>
+
+<div class="category" data-category="business" onclick="selectCategory(this)">
+<span>🏢</span>Business
+</div>
+
+<div class="category" data-category="other" onclick="selectCategory(this)">
+<span>🌍</span>Other
+</div>
+
 </div>
 </section>
 
 <section class="section" id="ads">
-<h2>Latest Advertisements</h2>
-<div id="adsList">
-<p style="text-align:center">Advertisements will appear here.</p>
+
+<div class="toolbar">
+<h2 style="margin:0">Latest Advertisements</h2>
+<button class="secondary" onclick="loadAds()">Refresh</button>
 </div>
+
+<p class="status" id="adsStatus"></p>
+
+<div id="adsList" class="ads">
+<div class="empty">Loading advertisements...</div>
+</div>
+
+</section>
+
+<section class="section hidden" id="myAdsSection">
+<h2>My Advertisements</h2>
+<div id="myAdsList" class="ads"></div>
 </section>
 
 <section class="section" id="features">
 <h2>Why Choose ADNEXA?</h2>
+
 <div class="features">
 <div class="feature">
 <h3>🌍 Global Reach</h3>
 <p>Reach customers across different countries.</p>
 </div>
+
 <div class="feature">
 <h3>📢 Easy Advertising</h3>
 <p>Create advertisements through your account.</p>
 </div>
+
 <div class="feature">
 <h3>💼 Business Growth</h3>
 <p>Promote your products and services worldwide.</p>
 </div>
+
 <div class="feature">
 <h3>🔒 Secure Platform</h3>
 <p>Account security and privacy are important to us.</p>
@@ -142,8 +214,11 @@ footer{background:#211044;color:white;text-align:center;padding:30px}
 <p>© 2026 ADNEXA. All rights reserved.</p>
 </footer>
 
+<!-- AUTH MODAL -->
+
 <div class="modal" id="authModal">
 <div class="modal-box">
+
 <button class="close" onclick="closeModal()">Close</button>
 
 <div id="registerForm">
@@ -154,13 +229,13 @@ footer{background:#211044;color:white;text-align:center;padding:30px}
 <input id="registerEmail" type="email" placeholder="Email Address">
 <input id="registerPassword" type="password" placeholder="Password (minimum 10 characters)">
 
-<button class="primary" onclick="registerUser()">Create Account</button>
+<button class="primary action" onclick="registerUser()">Create Account</button>
 
 <p class="message" id="registerMessage"></p>
 
 <p style="margin-top:15px">
 Already registered?
-<a href="#" onclick="showForm('login')">Login</a>
+<a href="#" onclick="showForm('login');return false">Login</a>
 </p>
 </div>
 
@@ -170,25 +245,93 @@ Already registered?
 <input id="loginEmail" type="email" placeholder="Email Address">
 <input id="loginPassword" type="password" placeholder="Password">
 
-<button class="primary" onclick="loginUser()">Login</button>
+<button class="primary action" onclick="loginUser()">Login</button>
 
 <p class="message" id="loginMessage"></p>
 
 <p style="margin-top:15px">
 Need an account?
-<a href="#" onclick="showForm('register')">Register</a>
+<a href="#" onclick="showForm('register');return false">Register</a>
 </p>
 
 <p style="margin-top:15px">
-<a href="#" onclick="resendVerification()">Resend verification email</a>
+<a href="#" onclick="resendVerification();return false">Resend verification email</a>
 </p>
 </div>
+
+</div>
+</div>
+
+<!-- CREATE AD MODAL -->
+
+<div class="modal" id="createModal">
+<div class="modal-box">
+
+<button class="close" onclick="closeCreateAd()">Close</button>
+
+<h2>Post Advertisement</h2>
+
+<input id="adTitle" placeholder="Advertisement Title" maxlength="200">
+
+<textarea id="adDescription" placeholder="Describe your advertisement..." maxlength="10000"></textarea>
+
+<select id="adCategory">
+<option value="">Select Category</option>
+<option value="real-estate">Real Estate</option>
+<option value="vehicles">Vehicles</option>
+<option value="technology">Technology</option>
+<option value="home-furniture">Home & Furniture</option>
+<option value="fashion">Fashion</option>
+<option value="jobs">Jobs</option>
+<option value="services">Services</option>
+<option value="education">Education</option>
+<option value="business">Business</option>
+<option value="other">Other</option>
+</select>
+
+<input id="adPrice" type="number" min="0" step="0.01" placeholder="Price in USD (optional)">
+
+<select id="adPriceType">
+<option value="fixed">Fixed Price</option>
+<option value="negotiable">Negotiable</option>
+<option value="free">Free</option>
+</select>
+
+<input id="adCountry" placeholder="Country">
+<input id="adCity" placeholder="City">
+
+<button class="primary action" onclick="createAd()">Submit Advertisement</button>
+
+<p class="message" id="createMessage"></p>
+
+</div>
+</div>
+
+<!-- DETAIL MODAL -->
+
+<div class="modal" id="detailModal">
+<div class="modal-box">
+
+<button class="close" onclick="closeDetail()">Close</button>
+<div id="detailContent"></div>
 
 </div>
 </div>
 
 <script>
+"use strict";
+
 const API = "";
+
+let activeCategory = "";
+
+// GENERAL
+
+function goHome(event){
+event.preventDefault();
+document.getElementById("myAdsSection").classList.add("hidden");
+window.scrollTo({top:0,behavior:"smooth"});
+}
 
 function openModal(type){
 document.getElementById("authModal").style.display="flex";
@@ -204,23 +347,39 @@ document.getElementById("registerForm").classList.toggle("hidden",type!=="regist
 document.getElementById("loginForm").classList.toggle("hidden",type!=="login");
 }
 
-async function request(url,data){
+function token(){
+return localStorage.getItem("adnexa_token") || "";
+}
+
+async function apiRequest(url,options={}){
+const headers={...(options.headers||{})};
+
+if(options.body){
+headers["Content-Type"]="application/json";
+}
+
+if(token()){
+headers.Authorization="Bearer "+token();
+}
+
 const response=await fetch(API+url,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify(data)
+...options,
+headers
 });
 
-const result=await response.json();
+const result=await response.json().catch(()=>({}));
 
 if(!response.ok){
-throw new Error(result.message || "Request failed");
+throw new Error(result.message || "Request failed.");
 }
 
 return result;
 }
 
+// AUTHENTICATION
+
 async function registerUser(){
+
 const message=document.getElementById("registerMessage");
 message.textContent="Please wait...";
 
@@ -234,28 +393,50 @@ message.textContent="Please complete all fields.";
 return;
 }
 
+if(password.length<10){
+message.textContent="Password must contain at least 10 characters.";
+return;
+}
+
 try{
-const result=await request("/api/auth/register",{
-first_name,last_name,email,password
+
+const result=await apiRequest("/api/auth/register",{
+method:"POST",
+body:JSON.stringify({first_name,last_name,email,password})
 });
 
-message.textContent=result.message+
-" Check your email for the verification link.";
+message.textContent=(result.message || "Account created.")+
+" Please check your email.";
 
 }catch(error){
 message.textContent=error.message;
 }
+
 }
 
 async function loginUser(){
+
 const message=document.getElementById("loginMessage");
 message.textContent="Please wait...";
 
 const email=document.getElementById("loginEmail").value.trim();
 const password=document.getElementById("loginPassword").value;
 
+if(!email||!password){
+message.textContent="Enter email and password.";
+return;
+}
+
 try{
-const result=await request("/api/auth/login",{email,password});
+
+const result=await apiRequest("/api/auth/login",{
+method:"POST",
+body:JSON.stringify({email,password})
+});
+
+if(!result.token||!result.user){
+throw new Error("Invalid login response.");
+}
 
 localStorage.setItem("adnexa_token",result.token);
 localStorage.setItem("adnexa_user",JSON.stringify(result.user));
@@ -263,14 +444,17 @@ localStorage.setItem("adnexa_user",JSON.stringify(result.user));
 message.textContent="Login successful.";
 
 updateUserArea();
-setTimeout(closeModal,800);
+
+setTimeout(closeModal,700);
 
 }catch(error){
 message.textContent=error.message;
 }
+
 }
 
 async function resendVerification(){
+
 const email=document.getElementById("loginEmail").value.trim();
 const message=document.getElementById("loginMessage");
 
@@ -282,51 +466,369 @@ return;
 message.textContent="Sending...";
 
 try{
-const result=await request("/api/email/send-verification",{email});
-message.textContent=result.message;
+
+const result=await apiRequest("/api/email/send-verification",{
+method:"POST",
+body:JSON.stringify({email})
+});
+
+message.textContent=result.message || "Request completed.";
+
 }catch(error){
 message.textContent=error.message;
 }
+
 }
 
 function updateUserArea(){
+
 const userText=localStorage.getItem("adnexa_user");
 
 if(!userText)return;
 
 try{
+
 const user=JSON.parse(userText);
+
+if(!user.first_name)throw new Error("Invalid user");
 
 document.getElementById("authButtons").classList.add("hidden");
 document.getElementById("userArea").classList.remove("hidden");
+
 document.getElementById("userName").textContent=
 "Welcome, "+user.first_name;
 
 }catch(error){
 logout();
 }
+
 }
 
 function logout(){
+
 localStorage.removeItem("adnexa_token");
 localStorage.removeItem("adnexa_user");
 
 document.getElementById("authButtons").classList.remove("hidden");
 document.getElementById("userArea").classList.add("hidden");
+
+document.getElementById("myAdsSection").classList.add("hidden");
+
 }
 
-function searchAds(){
+// CATEGORY
+
+function selectCategory(element){
+
+document.querySelectorAll(".category").forEach(item=>{
+item.classList.remove("active");
+});
+
+element.classList.add("active");
+
+activeCategory=element.dataset.category;
+
+loadAds();
+
+document.getElementById("ads").scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+// SEARCH
+
+async function searchAds(){
+
 const query=document.getElementById("searchInput").value.trim();
 
-if(!query){
-alert("Enter a search term.");
+await loadAds(query);
+
+}
+
+// PUBLIC ADS
+
+async function loadAds(query){
+
+const list=document.getElementById("adsList");
+const status=document.getElementById("adsStatus");
+
+list.innerHTML='<div class="empty">Loading advertisements...</div>';
+
+const params=new URLSearchParams();
+
+if(query)params.set("q",query);
+if(activeCategory)params.set("category",activeCategory);
+
+const country=document.getElementById("countryFilter").value;
+
+if(country)params.set("country",country);
+
+try{
+
+const result=await apiRequest("/api/listings?"+params.toString());
+
+const listings=result.listings || [];
+
+status.textContent=listings.length+
+" approved advertisement(s) found.";
+
+if(!listings.length){
+list.innerHTML='<div class="empty">No advertisements found.</div>';
 return;
 }
 
-alert("Advertisement search will be connected when the listings system is ready.");
+list.innerHTML="";
+
+listings.forEach(ad=>{
+
+const card=document.createElement("article");
+card.className="ad-card";
+
+const title=document.createElement("h3");
+title.textContent=ad.title;
+
+const description=document.createElement("p");
+description.textContent=(ad.description || "").slice(0,130);
+
+const location=document.createElement("p");
+location.textContent="📍 "+[ad.city,ad.country].filter(Boolean).join(", ");
+
+const category=document.createElement("p");
+category.textContent="Category: "+(ad.category_name || "Other");
+
+const price=document.createElement("p");
+price.className="price";
+
+if(ad.price_type==="free"){
+price.textContent="Free";
+}else if(ad.price_type==="negotiable"){
+price.textContent=ad.price_usd===null?"Negotiable":"$"+ad.price_usd+" · Negotiable";
+}else{
+price.textContent=ad.price_usd===null?"Price not specified":"$"+ad.price_usd;
 }
 
+const button=document.createElement("button");
+button.className="secondary";
+button.textContent="View Details";
+button.onclick=()=>showDetail(ad.id);
+
+card.append(title,description,location,category,price,button);
+
+list.appendChild(card);
+
+});
+
+}catch(error){
+
+list.innerHTML='<div class="empty">Could not load advertisements. Please try again.</div>';
+status.textContent=error.message;
+
+}
+
+}
+
+// SINGLE ADVERTISEMENT
+
+async function showDetail(id){
+
+const modal=document.getElementById("detailModal");
+const content=document.getElementById("detailContent");
+
+modal.style.display="flex";
+content.textContent="Loading...";
+
+try{
+
+const result=await apiRequest("/api/listings/"+encodeURIComponent(id));
+const ad=result.listing;
+
+content.innerHTML="";
+
+const title=document.createElement("h2");
+title.textContent=ad.title;
+
+const description=document.createElement("p");
+description.textContent=ad.description;
+
+const category=document.createElement("p");
+category.textContent="Category: "+(ad.category_name || "Other");
+
+const location=document.createElement("p");
+location.textContent="Location: "+[ad.city,ad.country].filter(Boolean).join(", ");
+
+const price=document.createElement("h3");
+price.style.marginTop="15px";
+price.style.color="#138c60";
+
+if(ad.price_type==="free"){
+price.textContent="Free";
+}else{
+price.textContent=ad.price_usd===null?"Price not specified":"$"+ad.price_usd;
+if(ad.price_type==="negotiable")price.textContent+=" · Negotiable";
+}
+
+content.append(title,description,category,location,price);
+
+}catch(error){
+content.textContent=error.message;
+}
+
+}
+
+function closeDetail(){
+document.getElementById("detailModal").style.display="none";
+}
+
+// CREATE ADVERTISEMENT
+
+function openCreateAd(){
+
+if(!token()){
+openModal("login");
+return;
+}
+
+document.getElementById("createModal").style.display="flex";
+
+}
+
+function closeCreateAd(){
+document.getElementById("createModal").style.display="none";
+}
+
+async function createAd(){
+
+const message=document.getElementById("createMessage");
+message.textContent="Submitting...";
+
+const title=document.getElementById("adTitle").value.trim();
+const description=document.getElementById("adDescription").value.trim();
+const category=document.getElementById("adCategory").value;
+const price=document.getElementById("adPrice").value;
+const price_type=document.getElementById("adPriceType").value;
+const country=document.getElementById("adCountry").value.trim();
+const city=document.getElementById("adCity").value.trim();
+
+if(!title||!description||!country){
+message.textContent="Title, description and country are required.";
+return;
+}
+
+if(price!==""&&(!Number.isFinite(Number(price))||Number(price)<0)){
+message.textContent="Enter a valid price.";
+return;
+}
+
+const categories={
+"real-estate":1,
+"vehicles":2,
+"technology":3,
+"home-furniture":4,
+"fashion":5,
+"jobs":6,
+"services":7,
+"education":8,
+"business":9,
+"other":10
+};
+
+const body={
+title,
+description,
+category_id:category?categories[category]:null,
+price_usd:price===""?null:Number(price),
+price_type,
+country,
+city
+};
+
+try{
+
+const result=await apiRequest("/api/listings",{
+method:"POST",
+body:JSON.stringify(body)
+});
+
+message.textContent=result.message ||
+"Advertisement submitted for review.";
+
+document.getElementById("adTitle").value="";
+document.getElementById("adDescription").value="";
+document.getElementById("adPrice").value="";
+document.getElementById("adCountry").value="";
+document.getElementById("adCity").value="";
+document.getElementById("adCategory").value="";
+
+}catch(error){
+
+message.textContent=error.message;
+
+}
+
+}
+
+// MY ADS
+
+async function loadMyAds(){
+
+if(!token()){
+openModal("login");
+return;
+}
+
+const section=document.getElementById("myAdsSection");
+const list=document.getElementById("myAdsList");
+
+section.classList.remove("hidden");
+list.innerHTML='<div class="empty">Loading your advertisements...</div>';
+
+section.scrollIntoView({behavior:"smooth"});
+
+try{
+
+const result=await apiRequest("/api/listings/mine");
+const ads=result.listings || [];
+
+list.innerHTML="";
+
+if(!ads.length){
+list.innerHTML='<div class="empty">You have not posted any advertisements.</div>';
+return;
+}
+
+ads.forEach(ad=>{
+
+const card=document.createElement("article");
+card.className="ad-card";
+
+const title=document.createElement("h3");
+title.textContent=ad.title;
+
+const description=document.createElement("p");
+description.textContent=(ad.description || "").slice(0,120);
+
+const status=document.createElement("p");
+status.textContent="Status: "+ad.status;
+
+card.append(title,description,status);
+list.appendChild(card);
+
+});
+
+}catch(error){
+
+list.innerHTML='<div class="empty">'+error.message+'</div>';
+
+}
+
+}
+
+// STARTUP
+
 updateUserArea();
+loadAds();
+
 </script>
 
 </body>
