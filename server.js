@@ -5,17 +5,14 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const path = require("path");
 const { Pool } = require("pg");
 
 const app = express();
-
 const PORT = process.env.PORT || 3000;
-const DATABASE_URL = process.env.DATABASE_URL;
 
 app.disable("x-powered-by");
-
 app.use(helmet());
-
 app.use(express.json({ limit: "2mb" }));
 
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
@@ -24,42 +21,32 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
   .filter(Boolean);
 
 app.use(cors({
-  origin: function (origin, callback) {
+  origin: (origin, callback) => {
     if (!origin || allowedOrigins.length === 0 ||
         allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-
-    return callback(new Error("Origin not allowed"));
-  },
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-  allowedHeaders: ["Content-Type", "Authorization"]
+    callback(new Error("Origin not allowed"));
+  }
 }));
 
-// DATABASE CONNECTION
-
-const pool = DATABASE_URL
+const pool = process.env.DATABASE_URL
   ? new Pool({
-      connectionString: DATABASE_URL,
+      connectionString: process.env.DATABASE_URL,
       ssl: process.env.NODE_ENV === "production"
         ? { rejectUnauthorized: false }
         : false
     })
   : null;
 
-// HEALTH CHECK
+// Website files
+app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/", (req, res) => {
-  res.json({
-    success: true,
-    name: "ADNEXA",
-    message: "Advertising Without Borders",
-    status: "running"
-  });
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-// API STATUS
-
+// Server status
 app.get("/api/status", async (req, res) => {
   let database = "not_configured";
 
@@ -67,7 +54,7 @@ app.get("/api/status", async (req, res) => {
     try {
       await pool.query("SELECT 1");
       database = "connected";
-    } catch (error) {
+    } catch {
       database = "disconnected";
     }
   }
@@ -80,8 +67,7 @@ app.get("/api/status", async (req, res) => {
   });
 });
 
-// 404 HANDLER
-
+// API not found
 app.use("/api", (req, res) => {
   res.status(404).json({
     success: false,
@@ -89,31 +75,25 @@ app.use("/api", (req, res) => {
   });
 });
 
-// GENERAL ERROR HANDLER
-
+// Error handler
 app.use((err, req, res, next) => {
   console.error("Server error:", err.message);
-
   res.status(500).json({
     success: false,
     message: "Internal server error"
   });
 });
 
-// START SERVER
-
-app.listen(PORT, () => {
-  console.log(`ADNEXA server running on port ${PORT}`);
+const server = app.listen(PORT, () => {
+  console.log(`ADNEXA running on port ${PORT}`);
 });
 
-// GRACEFUL DATABASE SHUTDOWN
-
-process.on("SIGTERM", async () => {
-  if (pool) {
-    await pool.end();
-  }
-
+async function shutdown() {
+  server.close();
+  if (pool) await pool.end();
   process.exit(0);
-});
+}
+
+process.on("SIGTERM", shutdown);
 
 module.exports = { app, pool };
