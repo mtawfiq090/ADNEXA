@@ -43,6 +43,7 @@ app.get("/", (req, res) => {
 
 // AUTHENTICATION
 app.use("/api/auth", authRoutes);
+app.use("/api/email", emailRoutes);
 
 // SERVER STATUS
 app.get("/api/status", async (req, res) => {
