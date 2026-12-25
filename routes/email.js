@@ -6,10 +6,12 @@ const pool = require("../db");
 
 const router = express.Router();
 
-function createToken() {
+// CREATE VERIFICATION TOKEN
+function createVerificationToken() {
   return crypto.randomBytes(32).toString("hex");
 }
 
+// HASH TOKEN
 function hashToken(token) {
   return crypto
     .createHash("sha256")
@@ -17,7 +19,8 @@ function hashToken(token) {
     .digest("hex");
 }
 
-async function sendEmail(email, token) {
+// SEND EMAIL THROUGH RESEND
+async function sendVerificationEmail(email, token) {
   const apiKey = process.env.EMAIL_API_KEY;
   const from = process.env.EMAIL_FROM;
   const appUrl = process.env.APP_URL;
@@ -36,19 +39,26 @@ async function sendEmail(email, token) {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      from,
+      from: from,
       to: [email],
       subject: "Verify your ADNEXA account",
       html: `
         <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:25px;">
           <h2>Welcome to ADNEXA</h2>
+
           <p>Thank you for registering.</p>
-          <p>Click below to verify your email address:</p>
+
+          <p>Please verify your email address by clicking the button below.</p>
+
           <a href="${verificationUrl}"
-             style="display:inline-block;padding:12px 22px;background:#49318b;color:white;text-decoration:none;border-radius:6px;">
-            Verify Email
+             style="display:inline-block;padding:13px 22px;background:#49318b;color:white;text-decoration:none;border-radius:6px;">
+             Verify Email
           </a>
+
           <p>This link expires in 30 minutes.</p>
+
+          <p>If you did not create this account, ignore this email.</p>
+
           <p>ADNEXA - Advertising Without Borders</p>
         </div>
       `
@@ -56,12 +66,15 @@ async function sendEmail(email, token) {
   });
 
   if (!response.ok) {
+    const errorText = await response.text();
+    console.error("Resend error:", errorText);
     throw new Error("Email delivery failed");
   }
 }
 
+// CREATE AND SEND VERIFICATION
 async function createVerification(user) {
-  const token = createToken();
+  const token = createVerificationToken();
   const tokenHash = hashToken(token);
 
   await pool.query(
@@ -71,7 +84,7 @@ async function createVerification(user) {
     [user.id, tokenHash]
   );
 
-  await sendEmail(user.email, token);
+  await sendVerificationEmail(user.email, token);
 }
 
 // RESEND VERIFICATION EMAIL
@@ -121,21 +134,93 @@ router.post("/send-verification", async (req, res) => {
 
 // VERIFY EMAIL
 router.get("/verify", async (req, res) => {
+  const token = req.query.token;
+
+  if (typeof token !== "string" || !token) {
+    return res.status(400).send("Invalid verification link.");
+  }
+
+  const tokenHash = hashToken(token);
   const client = await pool.connect();
 
+  let transactionStarted = false;
+
   try {
-    const { token } = req.query;
-
-    if (typeof token !== "string" || !token) {
-      return res.status(400).send("Invalid verification link.");
-    }
-
-    const tokenHash = hashToken(token);
-
     await client.query("BEGIN");
+    transactionStarted = true;
 
     const result = await client.query(
       `SELECT id, user_id
        FROM email_verifications
        WHERE token_hash = $1
-         AND
+         AND expires_at > NOW()
+         AND used_at IS NULL
+       ORDER BY created_at DESC
+       LIMIT 1
+       FOR UPDATE`,
+      [tokenHash]
+    );
+
+    if (!result.rows.length) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+
+      return res.status(400).send(
+        "Verification link expired or invalid."
+      );
+    }
+
+    const verification = result.rows[0];
+
+    await client.query(
+      `UPDATE users
+       SET email_verified = TRUE,
+           updated_at = NOW()
+       WHERE id = $1`,
+      [verification.user_id]
+    );
+
+    await client.query(
+      `UPDATE email_verifications
+       SET used_at = NOW()
+       WHERE id = $1`,
+      [verification.id]
+    );
+
+    await client.query("COMMIT");
+    transactionStarted = false;
+
+    return res.send(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>ADNEXA Verification</title>
+      </head>
+      <body style="font-family:Arial;text-align:center;padding:40px;">
+        <h2>ADNEXA</h2>
+        <h3>Email Verified Successfully!</h3>
+        <p>Your account has been verified.</p>
+        <p>You can now log in to ADNEXA.</p>
+      </body>
+      </html>
+    `);
+
+  } catch (error) {
+    if (transactionStarted) {
+      await client.query("ROLLBACK").catch(() => {});
+    }
+
+    console.error("Email verification error:", error.message);
+
+    return res.status(500).send(
+      "Email verification failed."
+    );
+
+  } finally {
+    client.release();
+  }
+});
+
+// EXPORT ROUTER
+module.exports = router;
