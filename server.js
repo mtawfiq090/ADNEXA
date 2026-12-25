@@ -9,7 +9,7 @@ const path = require("path");
 
 const authRoutes = require("./routes/auth");
 const emailRoutes = require("./routes/email");
-
+const listingRoutes = require("./routes/listings");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -44,7 +44,7 @@ app.get("/", (req, res) => {
 // AUTHENTICATION
 app.use("/api/auth", authRoutes);
 app.use("/api/email", emailRoutes);
-
+app.use("/api/listings", listingRoutes);
 // SERVER STATUS
 app.get("/api/status", async (req, res) => {
   try {
