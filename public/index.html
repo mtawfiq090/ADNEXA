@@ -1,372 +1,333 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#211044">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#211044">
+<title>ADNEXA | Advertising Without Borders</title>
 
-  <title>ADNEXA | Advertising Without Borders</title>
-
-  <meta name="description" content="ADNEXA is a global advertising platform for individuals, businesses and companies worldwide.">
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #f7f6fb;
-      color: #242033;
-    }
-
-    header {
-      background: #211044;
-      color: white;
-      padding: 18px 6%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .logo {
-      font-size: 28px;
-      font-weight: bold;
-      letter-spacing: 2px;
-      color: white;
-    }
-
-    nav {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-
-    nav a {
-      color: white;
-      text-decoration: none;
-      font-size: 14px;
-    }
-
-    .header-buttons {
-      display: flex;
-      gap: 10px;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 7px;
-      padding: 11px 18px;
-      font-weight: bold;
-    }
-
-    .login {
-      background: transparent;
-      color: white;
-      border: 1px solid white;
-    }
-
-    .register {
-      background: #37c98b;
-      color: #102b21;
-    }
-
-    .hero {
-      background: linear-gradient(135deg, #211044, #49318b);
-      color: white;
-      text-align: center;
-      padding: 90px 20px;
-    }
-
-    .hero h1 {
-      font-size: 42px;
-      margin-bottom: 18px;
-    }
-
-    .hero p {
-      font-size: 18px;
-      color: #e2dafa;
-      margin-bottom: 30px;
-    }
-
-    .search-box {
-      background: white;
-      max-width: 750px;
-      margin: auto;
-      padding: 10px;
-      border-radius: 10px;
-      display: flex;
-      gap: 10px;
-    }
-
-    .search-box input {
-      flex: 1;
-      min-width: 0;
-      padding: 13px;
-      border: none;
-      outline: none;
-      font-size: 15px;
-    }
-
-    .search-button {
-      background: #37c98b;
-      color: #102b21;
-    }
-
-    .section {
-      padding: 55px 6%;
-    }
-
-    .section h2 {
-      text-align: center;
-      font-size: 27px;
-      margin-bottom: 30px;
-    }
-
-    .categories {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 18px;
-    }
-
-    .category {
-      background: white;
-      padding: 25px 15px;
-      text-align: center;
-      border-radius: 12px;
-      box-shadow: 0 3px 15px rgba(0,0,0,0.05);
-      font-weight: bold;
-    }
-
-    .category span {
-      display: block;
-      font-size: 30px;
-      margin-bottom: 12px;
-    }
-
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-    }
-
-    .feature {
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-      text-align: center;
-    }
-
-    .feature h3 {
-      margin-bottom: 12px;
-      color: #49318b;
-    }
-
-    .feature p {
-      color: #777;
-      line-height: 1.7;
-    }
-
-    .cta {
-      background: #eee9fa;
-      text-align: center;
-      padding: 55px 20px;
-    }
-
-    .cta h2 {
-      margin-bottom: 15px;
-    }
-
-    .cta p {
-      margin-bottom: 22px;
-      color: #625a73;
-    }
-
-    footer {
-      background: #211044;
-      color: white;
-      padding: 35px 6%;
-      text-align: center;
-    }
-
-    footer p {
-      margin: 10px 0;
-      color: #d3cce4;
-    }
-
-    footer a {
-      color: white;
-      text-decoration: none;
-      margin: 0 8px;
-    }
-
-    @media (max-width: 600px) {
-      header {
-        justify-content: center;
-      }
-
-      .hero h1 {
-        font-size: 30px;
-      }
-
-      .search-box {
-        flex-direction: column;
-      }
-
-      .search-box button {
-        width: 100%;
-      }
-
-      nav {
-        justify-content: center;
-      }
-    }
-  </style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7f6fb;color:#242033}
+header{background:#211044;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:27px;font-weight:bold;letter-spacing:2px}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none}
+button{cursor:pointer;border:0;border-radius:7px;padding:12px 18px;font-weight:bold}
+.login{background:transparent;color:white;border:1px solid white}
+.register,.primary{background:#37c98b;color:#102b21}
+.hero{background:linear-gradient(135deg,#211044,#49318b);color:white;text-align:center;padding:75px 20px}
+.hero h1{font-size:40px;margin-bottom:18px}
+.hero p{font-size:17px;margin-bottom:25px;color:#e2dafa}
+.search-box{background:white;max-width:700px;margin:auto;padding:8px;border-radius:9px;display:flex;gap:8px}
+.search-box input{flex:1;min-width:0;padding:13px;border:0;outline:0}
+.section{padding:50px 6%}
+.section h2{text-align:center;margin-bottom:28px}
+.categories,.features,.ads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.category,.feature,.ad-card{background:white;padding:22px;border-radius:12px;text-align:center;box-shadow:0 3px 15px #0000000b}
+.category span{display:block;font-size:30px;margin-bottom:10px}
+.feature h3{margin-bottom:10px;color:#49318b}
+.feature p{color:#777;line-height:1.6}
+.cta{background:#eee9fa;text-align:center;padding:45px 20px}
+footer{background:#211044;color:white;text-align:center;padding:30px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:white;width:100%;max-width:420px;padding:25px;border-radius:13px;max-height:90vh;overflow:auto}
+.modal-box h2{margin-bottom:18px;color:#211044}
+.modal-box input{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:7px}
+.modal-box button{width:100%;margin-top:10px}
+.close{float:right;background:#eee;color:#333}
+.message{margin-top:13px;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+.ad-card{text-align:left}
+.ad-card h3{margin-bottom:10px}
+.ad-card p{color:#666;line-height:1.5}
+.hidden{display:none!important}
+@media(max-width:600px){
+ header{justify-content:center}
+ nav{justify-content:center}
+ .hero h1{font-size:29px}
+ .search-box{flex-direction:column}
+ .search-box button{width:100%}
+}
+</style>
 </head>
 
 <body>
 
 <header>
-  <div class="logo">ADNEXA</div>
+<div class="logo">ADNEXA</div>
 
-  <nav>
-    <a href="/">Home</a>
-    <a href="#categories">Categories</a>
-    <a href="#features">About</a>
-    <a href="#contact">Contact</a>
-  </nav>
+<nav>
+<a href="/">Home</a>
+<a href="#categories">Categories</a>
+<a href="#ads">Advertisements</a>
+<a href="#features">About</a>
+</nav>
 
-  <div class="header-buttons">
-    <button class="login" type="button">Login</button>
-    <button class="register" type="button">Register</button>
-  </div>
+<div id="authButtons">
+<button class="login" onclick="openModal('login')">Login</button>
+<button class="register" onclick="openModal('register')">Register</button>
+</div>
+
+<div id="userArea" class="hidden">
+<span id="userName"></span>
+<button onclick="logout()">Logout</button>
+</div>
 </header>
 
 <section class="hero">
-  <h1>Advertising Without Borders</h1>
+<h1>Advertising Without Borders</h1>
+<p>Connect your business with the world. Advertise globally with ADNEXA.</p>
 
-  <p>
-    Connect your business with the world.
-    Advertise globally with ADNEXA.
-  </p>
-
-  <div class="search-box">
-    <input type="search" placeholder="Search advertisements...">
-    <button class="search-button" type="button">Search</button>
-  </div>
+<div class="search-box">
+<input id="searchInput" type="search" placeholder="Search advertisements...">
+<button class="primary" onclick="searchAds()">Search</button>
+</div>
 </section>
 
 <section class="section" id="categories">
-  <h2>Explore Categories</h2>
+<h2>Explore Categories</h2>
 
-  <div class="categories">
+<div class="categories">
+<div class="category"><span>🏠</span>Real Estate</div>
+<div class="category"><span>🚗</span>Vehicles</div>
+<div class="category"><span>📱</span>Technology</div>
+<div class="category"><span>🛋️</span>Home & Furniture</div>
+<div class="category"><span>👔</span>Fashion</div>
+<div class="category"><span>💼</span>Jobs</div>
+<div class="category"><span>🛠️</span>Services</div>
+<div class="category"><span>🎓</span>Education</div>
+<div class="category"><span>🏢</span>Business</div>
+<div class="category"><span>🌍</span>Other</div>
+</div>
+</section>
 
-    <div class="category">
-      <span>🏠</span>
-      Real Estate
-    </div>
-
-    <div class="category">
-      <span>🚗</span>
-      Vehicles
-    </div>
-
-    <div class="category">
-      <span>📱</span>
-      Technology
-    </div>
-
-    <div class="category">
-      <span>🛋️</span>
-      Home & Furniture
-    </div>
-
-    <div class="category">
-      <span>👔</span>
-      Fashion
-    </div>
-
-    <div class="category">
-      <span>💼</span>
-      Jobs
-    </div>
-
-    <div class="category">
-      <span>🛠️</span>
-      Services
-    </div>
-
-    <div class="category">
-      <span>🎓</span>
-      Education
-    </div>
-
-    <div class="category">
-      <span>🏢</span>
-      Business
-    </div>
-
-    <div class="category">
-      <span>🌍</span>
-      Other
-    </div>
-
-  </div>
+<section class="section" id="ads">
+<h2>Latest Advertisements</h2>
+<div id="adsList">
+<p style="text-align:center">Advertisements will appear here.</p>
+</div>
 </section>
 
 <section class="section" id="features">
-  <h2>Why Choose ADNEXA?</h2>
-
-  <div class="features">
-
-    <div class="feature">
-      <h3>🌍 Global Reach</h3>
-      <p>Reach customers and businesses across different countries.</p>
-    </div>
-
-    <div class="feature">
-      <h3>📢 Easy Advertising</h3>
-      <p>Create and publish advertisements through your account.</p>
-    </div>
-
-    <div class="feature">
-      <h3>💼 Business Growth</h3>
-      <p>Promote your products, services and business worldwide.</p>
-    </div>
-
-    <div class="feature">
-      <h3>🔒 Secure Platform</h3>
-      <p>A platform designed with user security and privacy in mind.</p>
-    </div>
-
-  </div>
+<h2>Why Choose ADNEXA?</h2>
+<div class="features">
+<div class="feature">
+<h3>🌍 Global Reach</h3>
+<p>Reach customers across different countries.</p>
+</div>
+<div class="feature">
+<h3>📢 Easy Advertising</h3>
+<p>Create advertisements through your account.</p>
+</div>
+<div class="feature">
+<h3>💼 Business Growth</h3>
+<p>Promote your products and services worldwide.</p>
+</div>
+<div class="feature">
+<h3>🔒 Secure Platform</h3>
+<p>Account security and privacy are important to us.</p>
+</div>
+</div>
 </section>
 
 <section class="cta">
-  <h2>Ready to Advertise Worldwide?</h2>
-  <p>Join ADNEXA and introduce your business to the world.</p>
-  <button class="register" type="button">Get Started</button>
+<h2>Ready to Advertise Worldwide?</h2>
+<p style="margin:15px">Join ADNEXA and introduce your business to the world.</p>
+<button class="register" onclick="openModal('register')">Get Started</button>
 </section>
 
-<footer id="contact">
-  <h2>ADNEXA</h2>
-  <p>Advertising Without Borders</p>
-
-  <p>
-    <a href="#categories">Categories</a>
-    <a href="#features">About Us</a>
-    <a href="#contact">Contact</a>
-    <a href="#">Privacy Policy</a>
-    <a href="#">Terms</a>
-  </p>
-
-  <p>© 2026 ADNEXA. All rights reserved.</p>
+<footer>
+<h2>ADNEXA</h2>
+<p>Advertising Without Borders</p>
+<p>© 2026 ADNEXA. All rights reserved.</p>
 </footer>
+
+<div class="modal" id="authModal">
+<div class="modal-box">
+<button class="close" onclick="closeModal()">Close</button>
+
+<div id="registerForm">
+<h2>Create Account</h2>
+
+<input id="firstName" placeholder="First Name" maxlength="100">
+<input id="lastName" placeholder="Last Name" maxlength="100">
+<input id="registerEmail" type="email" placeholder="Email Address">
+<input id="registerPassword" type="password" placeholder="Password (minimum 10 characters)">
+
+<button class="primary" onclick="registerUser()">Create Account</button>
+
+<p class="message" id="registerMessage"></p>
+
+<p style="margin-top:15px">
+Already registered?
+<a href="#" onclick="showForm('login')">Login</a>
+</p>
+</div>
+
+<div id="loginForm" class="hidden">
+<h2>Login</h2>
+
+<input id="loginEmail" type="email" placeholder="Email Address">
+<input id="loginPassword" type="password" placeholder="Password">
+
+<button class="primary" onclick="loginUser()">Login</button>
+
+<p class="message" id="loginMessage"></p>
+
+<p style="margin-top:15px">
+Need an account?
+<a href="#" onclick="showForm('register')">Register</a>
+</p>
+
+<p style="margin-top:15px">
+<a href="#" onclick="resendVerification()">Resend verification email</a>
+</p>
+</div>
+
+</div>
+</div>
+
+<script>
+const API = "";
+
+function openModal(type){
+document.getElementById("authModal").style.display="flex";
+showForm(type);
+}
+
+function closeModal(){
+document.getElementById("authModal").style.display="none";
+}
+
+function showForm(type){
+document.getElementById("registerForm").classList.toggle("hidden",type!=="register");
+document.getElementById("loginForm").classList.toggle("hidden",type!=="login");
+}
+
+async function request(url,data){
+const response=await fetch(API+url,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(data)
+});
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.message || "Request failed");
+}
+
+return result;
+}
+
+async function registerUser(){
+const message=document.getElementById("registerMessage");
+message.textContent="Please wait...";
+
+const first_name=document.getElementById("firstName").value.trim();
+const last_name=document.getElementById("lastName").value.trim();
+const email=document.getElementById("registerEmail").value.trim();
+const password=document.getElementById("registerPassword").value;
+
+if(!first_name||!last_name||!email||!password){
+message.textContent="Please complete all fields.";
+return;
+}
+
+try{
+const result=await request("/api/auth/register",{
+first_name,last_name,email,password
+});
+
+message.textContent=result.message+
+" Check your email for the verification link.";
+
+}catch(error){
+message.textContent=error.message;
+}
+}
+
+async function loginUser(){
+const message=document.getElementById("loginMessage");
+message.textContent="Please wait...";
+
+const email=document.getElementById("loginEmail").value.trim();
+const password=document.getElementById("loginPassword").value;
+
+try{
+const result=await request("/api/auth/login",{email,password});
+
+localStorage.setItem("adnexa_token",result.token);
+localStorage.setItem("adnexa_user",JSON.stringify(result.user));
+
+message.textContent="Login successful.";
+
+updateUserArea();
+setTimeout(closeModal,800);
+
+}catch(error){
+message.textContent=error.message;
+}
+}
+
+async function resendVerification(){
+const email=document.getElementById("loginEmail").value.trim();
+const message=document.getElementById("loginMessage");
+
+if(!email){
+message.textContent="Enter your email address first.";
+return;
+}
+
+message.textContent="Sending...";
+
+try{
+const result=await request("/api/email/send-verification",{email});
+message.textContent=result.message;
+}catch(error){
+message.textContent=error.message;
+}
+}
+
+function updateUserArea(){
+const userText=localStorage.getItem("adnexa_user");
+
+if(!userText)return;
+
+try{
+const user=JSON.parse(userText);
+
+document.getElementById("authButtons").classList.add("hidden");
+document.getElementById("userArea").classList.remove("hidden");
+document.getElementById("userName").textContent=
+"Welcome, "+user.first_name;
+
+}catch(error){
+logout();
+}
+}
+
+function logout(){
+localStorage.removeItem("adnexa_token");
+localStorage.removeItem("adnexa_user");
+
+document.getElementById("authButtons").classList.remove("hidden");
+document.getElementById("userArea").classList.add("hidden");
+}
+
+function searchAds(){
+const query=document.getElementById("searchInput").value.trim();
+
+if(!query){
+alert("Enter a search term.");
+return;
+}
+
+alert("Advertisement search will be connected when the listings system is ready.");
+}
+
+updateUserArea();
+</script>
 
 </body>
 </html>
