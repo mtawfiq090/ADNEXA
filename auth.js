@@ -3,12 +3,9 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const crypto = require("crypto");
-const { pool } = require("../server");
+const pool = require("../db");
 
 const router = express.Router();
-
-const JWT_SECRET = process.env.JWT_SECRET;
 
 function createToken(user) {
   return jwt.sign(
@@ -17,7 +14,7 @@ function createToken(user) {
       email: user.email,
       role: user.role
     },
-    JWT_SECRET,
+    process.env.JWT_SECRET,
     { expiresIn: "7d" }
   );
 }
@@ -34,24 +31,23 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    if (password.length < 10) {
+    if (
+      typeof password !== "string" ||
+      password.length < 10 ||
+      password.length > 128
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Password must contain at least 10 characters."
+        message: "Password must contain 10 to 128 characters."
       });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = String(email).trim().toLowerCase();
 
-    const existing = await pool.query(
-      "SELECT id FROM users WHERE email = $1",
-      [normalizedEmail]
-    );
-
-    if (existing.rows.length) {
-      return res.status(409).json({
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({
         success: false,
-        message: "Email already registered."
+        message: "Invalid email address."
       });
     }
 
@@ -61,26 +57,27 @@ router.post("/register", async (req, res) => {
       `INSERT INTO users
        (first_name, last_name, email, password_hash)
        VALUES ($1, $2, $3, $4)
-       RETURNING id, first_name, last_name, email, role`,
+       ON CONFLICT (email) DO NOTHING
+       RETURNING id, first_name, last_name, email`,
       [
-        first_name.trim(),
-        last_name.trim(),
+        String(first_name).trim(),
+        String(last_name).trim(),
         normalizedEmail,
         passwordHash
       ]
     );
 
-    const user = result.rows[0];
+    if (!result.rows.length) {
+      return res.status(409).json({
+        success: false,
+        message: "Email already registered."
+      });
+    }
 
-    return res.status(201).json({
+    res.status(201).json({
       success: true,
       message: "Registration successful. Email verification is required.",
-      user: {
-        id: user.id,
-        first_name: user.first_name,
-        last_name: user.last_name,
-        email: user.email
-      }
+      user: result.rows[0]
     });
 
   } catch (error) {
@@ -108,8 +105,9 @@ router.post("/login", async (req, res) => {
     const result = await pool.query(
       `SELECT id, first_name, last_name, email,
               password_hash, role, status, email_verified
-       FROM users WHERE email = $1`,
-      [email.trim().toLowerCase()]
+       FROM users
+       WHERE email = $1`,
+      [String(email).trim().toLowerCase()]
     );
 
     if (!result.rows.length) {
@@ -120,13 +118,6 @@ router.post("/login", async (req, res) => {
     }
 
     const user = result.rows[0];
-
-    if (user.status !== "active") {
-      return res.status(403).json({
-        success: false,
-        message: "Account is not active."
-      });
-    }
 
     const validPassword = await bcrypt.compare(
       password,
@@ -140,6 +131,13 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    if (user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Account is not active."
+      });
+    }
+
     if (!user.email_verified) {
       return res.status(403).json({
         success: false,
@@ -147,7 +145,20 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const token = createToken(user);
+    if (!process.env.JWT_SECRET ||
+        process.env.JWT_SECRET.length < 32) {
+      throw new Error("JWT_SECRET is missing or too short");
+    }
+
+    const token = jwt.sign(
+      {
+        id: user.id,
+        email: user.email,
+        role: user.role
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
 
     res.json({
       success: true,
