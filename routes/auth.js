@@ -27,7 +27,7 @@ function createToken(user) {
 async function sendVerificationEmail(email, firstName) {
   const apiKey = process.env.RESEND_API_KEY || process.env.EMAIL_API_KEY;
 const from = process.env.RESEND_FROM || process.env.EMAIL_FROM;
-const appUrl = process.env.APP_URL || "https://adnexa.onrender.com";;
+const appUrl = process.env.APP_URL || "https://adnexa.onrender.com";
 
   if (!apiKey || !from || !appUrl) {
     throw new Error("Email configuration is incomplete");
