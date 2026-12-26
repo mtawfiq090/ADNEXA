@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#211044">
-<title>ADNEXA | Advertising Without Borders</title>
-
-<style>
+<title>ADNEXA | Advertising Without Borders</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f7f6fb;color:#242033}
 header{background:#211044;color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
@@ -60,221 +57,100 @@ footer{background:#211044;color:white;text-align:center;padding:30px}
  .search-box button{width:100%}
  .section{padding:35px 5%}
 }
-</style>
-</head>
-
-<body>
-
-<header>
-<div class="logo">ADNEXA</div>
-
-<nav>
+</style></head><body><header>
+<div class="logo">ADNEXA</div><nav>
 <a href="#" onclick="goHome(event)">Home</a>
 <a href="#categories">Categories</a>
 <a href="#ads">Advertisements</a>
 <a href="#features">About</a>
-</nav>
-<div id="authButtons">
+</nav><div id="authButtons">
 <button type="button" class="login" id="loginOpenBtn">Login</button>
 <button type="button" class="register" id="registerOpenBtn">Register</button>
-</div>>>
-
-<div id="userArea" class="hidden">
+</div><div id="userArea" class="hidden">
 <span id="userName"></span>
 <button class="primary" onclick="openCreateAd()">Post Ad</button>
 <button class="login" onclick="loadMyAds()">My Ads</button>
 <button class="login" onclick="logout()">Logout</button>
 </div>
-</header>
-
-<section class="hero">
+</header><section class="hero">
 <h1>Advertising Without Borders</h1>
-<p>Connect your business with the world. Advertise globally with ADNEXA.</p>
-
-<div class="search-box">
-<input id="searchInput" type="search" placeholder="Search advertisements...">
-
-<select id="countryFilter">
+<p>Connect your business with the world. Advertise globally with ADNEXA.</p><div class="search-box">
+<input id="searchInput" type="search" placeholder="Search advertisements..."><select id="countryFilter">
 <option value="">All Countries</option>
 <option value="Afghanistan">Afghanistan</option>
 <option value="Iran">Iran</option>
 <option value="Germany">Germany</option>
 <option value="Turkey">Turkey</option>
 <option value="United States">United States</option>
-</select>
-
-<button class="primary" onclick="searchAds()">Search</button>
-</div>
-</section>
-
-<section class="section" id="categories">
-<h2>Explore Categories</h2>
-
-<div class="categories" id="categoryList">
-
-<div class="category" data-category="real-estate" onclick="selectCategory(this)">
-<span>🏠</span>Real Estate
-</div>
-
-<div class="category" data-category="vehicles" onclick="selectCategory(this)">
-<span>🚗</span>Vehicles
-</div>
-
-<div class="category" data-category="technology" onclick="selectCategory(this)">
-<span>📱</span>Technology
-</div>
-
-<div class="category" data-category="home-furniture" onclick="selectCategory(this)">
-<span>🛋️</span>Home & Furniture
-</div>
-
-<div class="category" data-category="fashion" onclick="selectCategory(this)">
-<span>👔</span>Fashion
-</div>
-
-<div class="category" data-category="jobs" onclick="selectCategory(this)">
-<span>💼</span>Jobs
-</div>
-
-<div class="category" data-category="services" onclick="selectCategory(this)">
-<span>🛠️</span>Services
-</div>
-
-<div class="category" data-category="education" onclick="selectCategory(this)">
-<span>🎓</span>Education
-</div>
-
-<div class="category" data-category="business" onclick="selectCategory(this)">
-<span>🏢</span>Business
-</div>
-
-<div class="category" data-category="other" onclick="selectCategory(this)">
-<span>🌍</span>Other
-</div>
+</select><button class="primary" onclick="searchAds()">Search</button>
 
 </div>
-</section>
-
-<section class="section" id="ads">
-
+</section><section class="section" id="categories">
+<h2>Explore Categories</h2><div class="categories" id="categoryList">
+<div class="category" data-category="real-estate" onclick="selectCategory(this)"><span>🏠</span>Real Estate</div>
+<div class="category" data-category="vehicles" onclick="selectCategory(this)"><span>🚗</span>Vehicles</div>
+<div class="category" data-category="technology" onclick="selectCategory(this)"><span>📱</span>Technology</div>
+<div class="category" data-category="home-furniture" onclick="selectCategory(this)"><span>🛋️</span>Home & Furniture</div>
+<div class="category" data-category="fashion" onclick="selectCategory(this)"><span>👔</span>Fashion</div>
+<div class="category" data-category="jobs" onclick="selectCategory(this)"><span>💼</span>Jobs</div>
+<div class="category" data-category="services" onclick="selectCategory(this)"><span>🛠️</span>Services</div>
+<div class="category" data-category="education" onclick="selectCategory(this)"><span>🎓</span>Education</div>
+<div class="category" data-category="business" onclick="selectCategory(this)"><span>🏢</span>Business</div>
+<div class="category" data-category="other" onclick="selectCategory(this)"><span>🌍</span>Other</div>
+</div>
+</section><section class="section" id="ads">
 <div class="toolbar">
 <h2 style="margin:0">Latest Advertisements</h2>
 <button class="secondary" onclick="loadAds()">Refresh</button>
-</div>
-
-<p class="status" id="adsStatus"></p>
-
+</div><p class="status" id="adsStatus"></p>
 <div id="adsList" class="ads">
 <div class="empty">Loading advertisements...</div>
 </div>
-
-</section>
-
-<section class="section hidden" id="myAdsSection">
+</section><section class="section hidden" id="myAdsSection">
 <h2>My Advertisements</h2>
 <div id="myAdsList" class="ads"></div>
-</section>
-
-<section class="section" id="features">
-<h2>Why Choose ADNEXA?</h2>
-
-<div class="features">
-<div class="feature">
-<h3>🌍 Global Reach</h3>
-<p>Reach customers across different countries.</p>
+</section><section class="section" id="features">
+<h2>Why Choose ADNEXA?</h2><div class="features">
+<div class="feature"><h3>🌍 Global Reach</h3><p>Reach customers across different countries.</p></div>
+<div class="feature"><h3>📢 Easy Advertising</h3><p>Create advertisements through your account.</p></div>
+<div class="feature"><h3>💼 Business Growth</h3><p>Promote your products and services worldwide.</p></div>
+<div class="feature"><h3>🔒 Secure Platform</h3><p>Account security and privacy are important to us.</p></div>
 </div>
-
-<div class="feature">
-<h3>📢 Easy Advertising</h3>
-<p>Create advertisements through your account.</p>
-</div>
-
-<div class="feature">
-<h3>💼 Business Growth</h3>
-<p>Promote your products and services worldwide.</p>
-</div>
-
-<div class="feature">
-<h3>🔒 Secure Platform</h3>
-<p>Account security and privacy are important to us.</p>
-</div>
-</div>
-</section>
-
-<section class="cta">
+</section><section class="cta">
 <h2>Ready to Advertise Worldwide?</h2>
 <p style="margin:15px">Join ADNEXA and introduce your business to the world.</p>
-<button class="register" onclick="openModal('register')">Get Started</button>
-</section>
-
-<footer>
+<button type="button" class="register" id="getStartedBtn">Get Started</button>
+</section><footer>
 <h2>ADNEXA</h2>
 <p>Advertising Without Borders</p>
 <p>© 2026 ADNEXA. All rights reserved.</p>
-</footer>
-
-<!-- AUTH MODAL -->
-
-<div class="modal" id="authModal">
+</footer><div class="modal" id="authModal">
 <div class="modal-box">
-
-<button class="close" onclick="closeModal()">Close</button>
-
-<div id="registerForm">
+<button class="close" onclick="closeModal()">Close</button><div id="registerForm">
 <h2>Create Account</h2>
-
 <input id="firstName" placeholder="First Name" maxlength="100">
 <input id="lastName" placeholder="Last Name" maxlength="100">
 <input id="registerEmail" type="email" placeholder="Email Address">
 <input id="registerPassword" type="password" placeholder="Password (minimum 10 characters)">
-
 <button class="primary action" onclick="registerUser()">Create Account</button>
-
 <p class="message" id="registerMessage"></p>
-
-<p style="margin-top:15px">
-Already registered?
-<a href="#" onclick="showForm('login');return false">Login</a>
-</p>
-</div>
-
-<div id="loginForm" class="hidden">
+<p style="margin-top:15px">Already registered? <a href="#" onclick="showForm('login');return false">Login</a></p>
+</div><div id="loginForm" class="hidden">
 <h2>Login</h2>
-
 <input id="loginEmail" type="email" placeholder="Email Address">
 <input id="loginPassword" type="password" placeholder="Password">
-
 <button class="primary action" onclick="loginUser()">Login</button>
-
 <p class="message" id="loginMessage"></p>
-
-<p style="margin-top:15px">
-Need an account?
-<a href="#" onclick="showForm('register');return false">Register</a>
-</p>
-
-<p style="margin-top:15px">
-<a href="#" onclick="resendVerification();return false">Resend verification email</a>
-</p>
-</div>
-
+<p style="margin-top:15px">Need an account? <a href="#" onclick="showForm('register');return false">Register</a></p>
+<p style="margin-top:15px"><a href="#" onclick="resendVerification();return false">Resend verification email</a></p>
 </div>
 </div>
-
-<!-- CREATE AD MODAL -->
-
-<div class="modal" id="createModal">
+</div><div class="modal" id="createModal">
 <div class="modal-box">
-
 <button class="close" onclick="closeCreateAd()">Close</button>
-
 <h2>Post Advertisement</h2>
-
 <input id="adTitle" placeholder="Advertisement Title" maxlength="200">
-
-<textarea id="adDescription" placeholder="Describe your advertisement..." maxlength="10000"></textarea>
-
-<select id="adCategory">
+<textarea id="adDescription" placeholder="Describe your advertisement..." maxlength="10000"></textarea><select id="adCategory">
 <option value="">Select Category</option>
 <option value="real-estate">Real Estate</option>
 <option value="vehicles">Vehicles</option>
@@ -286,42 +162,24 @@ Need an account?
 <option value="education">Education</option>
 <option value="business">Business</option>
 <option value="other">Other</option>
-</select>
-
-<input id="adPrice" type="number" min="0" step="0.01" placeholder="Price in USD (optional)">
-
-<select id="adPriceType">
+</select><input id="adPrice" type="number" min="0" step="0.01" placeholder="Price in USD (optional)"><select id="adPriceType">
 <option value="fixed">Fixed Price</option>
 <option value="negotiable">Negotiable</option>
 <option value="free">Free</option>
-</select>
-
-<input id="adCountry" placeholder="Country">
+</select><input id="adCountry" placeholder="Country">
 <input id="adCity" placeholder="City">
-
 <button class="primary action" onclick="createAd()">Submit Advertisement</button>
-
 <p class="message" id="createMessage"></p>
-
 </div>
-</div>
-
-<!-- DETAIL MODAL -->
-
-<div class="modal" id="detailModal">
+</div><div class="modal" id="detailModal">
 <div class="modal-box">
-
 <button class="close" onclick="closeDetail()">Close</button>
 <div id="detailContent"></div>
-
 </div>
-</div>
-
-<script>
+</div><script>
 "use strict";
 
 const API = "";
-
 let activeCategory = "";
 
 // GENERAL
@@ -333,12 +191,13 @@ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function openModal(type){
-document.getElementById("authModal").style.display="flex";
+const modal = document.getElementById("authModal");
+modal.style.display = "flex";
 showForm(type);
 }
 
 function closeModal(){
-document.getElementById("authModal").style.display="none";
+document.getElementById("authModal").style.display = "none";
 }
 
 function showForm(type){
@@ -361,11 +220,7 @@ if(token()){
 headers.Authorization="Bearer "+token();
 }
 
-const response=await fetch(API+url,{
-...options,
-headers
-});
-
+const response=await fetch(API+url,{...options,headers});
 const result=await response.json().catch(()=>({}));
 
 if(!response.ok){
@@ -378,7 +233,6 @@ return result;
 // AUTHENTICATION
 
 async function registerUser(){
-
 const message=document.getElementById("registerMessage");
 message.textContent="Please wait...";
 
@@ -398,23 +252,19 @@ return;
 }
 
 try{
-
 const result=await apiRequest("/api/auth/register",{
 method:"POST",
 body:JSON.stringify({first_name,last_name,email,password})
 });
 
-message.textContent=(result.message || "Account created.")+
-" Please check your email.";
+message.textContent=result.message || "Account created. Please check your email.";
 
 }catch(error){
 message.textContent=error.message;
 }
-
 }
 
 async function loginUser(){
-
 const message=document.getElementById("loginMessage");
 message.textContent="Please wait...";
 
@@ -427,7 +277,6 @@ return;
 }
 
 try{
-
 const result=await apiRequest("/api/auth/login",{
 method:"POST",
 body:JSON.stringify({email,password})
@@ -441,19 +290,15 @@ localStorage.setItem("adnexa_token",result.token);
 localStorage.setItem("adnexa_user",JSON.stringify(result.user));
 
 message.textContent="Login successful.";
-
 updateUserArea();
-
 setTimeout(closeModal,700);
 
 }catch(error){
 message.textContent=error.message;
 }
-
 }
 
 async function resendVerification(){
-
 const email=document.getElementById("loginEmail").value.trim();
 const message=document.getElementById("loginMessage");
 
@@ -465,7 +310,6 @@ return;
 message.textContent="Sending...";
 
 try{
-
 const result=await apiRequest("/api/email/send-verification",{
 method:"POST",
 body:JSON.stringify({email})
@@ -476,101 +320,71 @@ message.textContent=result.message || "Request completed.";
 }catch(error){
 message.textContent=error.message;
 }
-
 }
 
 function updateUserArea(){
-
 const userText=localStorage.getItem("adnexa_user");
-
 if(!userText)return;
 
 try{
-
 const user=JSON.parse(userText);
-
 if(!user.first_name)throw new Error("Invalid user");
 
 document.getElementById("authButtons").classList.add("hidden");
 document.getElementById("userArea").classList.remove("hidden");
-
-document.getElementById("userName").textContent=
-"Welcome, "+user.first_name;
+document.getElementById("userName").textContent="Welcome, "+user.first_name;
 
 }catch(error){
 logout();
 }
-
 }
 
 function logout(){
-
 localStorage.removeItem("adnexa_token");
 localStorage.removeItem("adnexa_user");
 
 document.getElementById("authButtons").classList.remove("hidden");
 document.getElementById("userArea").classList.add("hidden");
-
 document.getElementById("myAdsSection").classList.add("hidden");
-
 }
 
 // CATEGORY
 
 function selectCategory(element){
-
-document.querySelectorAll(".category").forEach(item=>{
-item.classList.remove("active");
-});
-
+document.querySelectorAll(".category").forEach(item=>item.classList.remove("active"));
 element.classList.add("active");
-
 activeCategory=element.dataset.category;
-
 loadAds();
-
-document.getElementById("ads").scrollIntoView({
-behavior:"smooth"
-});
-
+document.getElementById("ads").scrollIntoView({behavior:"smooth"});
 }
 
 // SEARCH
 
 async function searchAds(){
-
 const query=document.getElementById("searchInput").value.trim();
-
 await loadAds(query);
-
 }
 
 // PUBLIC ADS
 
 async function loadAds(query){
-
 const list=document.getElementById("adsList");
 const status=document.getElementById("adsStatus");
 
 list.innerHTML='<div class="empty">Loading advertisements...</div>';
 
 const params=new URLSearchParams();
-
 if(query)params.set("q",query);
 if(activeCategory)params.set("category",activeCategory);
 
 const country=document.getElementById("countryFilter").value;
-
 if(country)params.set("country",country);
 
 try{
-
 const result=await apiRequest("/api/listings?"+params.toString());
-
 const listings=result.listings || [];
 
-status.textContent=listings.length+
-" approved advertisement(s) found.";
+status.textContent=listings.length+" approved advertisement(s) found.";
 
 if(!listings.length){
 list.innerHTML='<div class="empty">No advertisements found.</div>';
@@ -580,7 +394,6 @@ return;
 list.innerHTML="";
 
 listings.forEach(ad=>{
-
 const card=document.createElement("article");
 card.className="ad-card";
 
@@ -613,24 +426,18 @@ button.textContent="View Details";
 button.onclick=()=>showDetail(ad.id);
 
 card.append(title,description,location,category,price,button);
-
 list.appendChild(card);
-
 });
 
 }catch(error){
-
 list.innerHTML='<div class="empty">Could not load advertisements. Please try again.</div>';
 status.textContent=error.message;
-
 }
-
 }
 
 // SINGLE ADVERTISEMENT
 
 async function showDetail(id){
-
 const modal=document.getElementById("detailModal");
 const content=document.getElementById("detailContent");
 
@@ -638,7 +445,6 @@ modal.style.display="flex";
 content.textContent="Loading...";
 
 try{
-
 const result=await apiRequest("/api/listings/"+encodeURIComponent(id));
 const ad=result.listing;
 
@@ -672,7 +478,6 @@ content.append(title,description,category,location,price);
 }catch(error){
 content.textContent=error.message;
 }
-
 }
 
 function closeDetail(){
@@ -682,14 +487,11 @@ document.getElementById("detailModal").style.display="none";
 // CREATE ADVERTISEMENT
 
 function openCreateAd(){
-
 if(!token()){
 openModal("login");
 return;
 }
-
 document.getElementById("createModal").style.display="flex";
-
 }
 
 function closeCreateAd(){
@@ -697,7 +499,6 @@ document.getElementById("createModal").style.display="none";
 }
 
 async function createAd(){
-
 const message=document.getElementById("createMessage");
 message.textContent="Submitting...";
 
@@ -743,14 +544,12 @@ city
 };
 
 try{
-
 const result=await apiRequest("/api/listings",{
 method:"POST",
 body:JSON.stringify(body)
 });
 
-message.textContent=result.message ||
-"Advertisement submitted for review.";
+message.textContent=result.message || "Advertisement submitted for review.";
 
 document.getElementById("adTitle").value="";
 document.getElementById("adDescription").value="";
@@ -760,17 +559,13 @@ document.getElementById("adCity").value="";
 document.getElementById("adCategory").value="";
 
 }catch(error){
-
 message.textContent=error.message;
-
 }
-
 }
 
 // MY ADS
 
 async function loadMyAds(){
-
 if(!token()){
 openModal("login");
 return;
@@ -781,11 +576,9 @@ const list=document.getElementById("myAdsList");
 
 section.classList.remove("hidden");
 list.innerHTML='<div class="empty">Loading your advertisements...</div>';
-
 section.scrollIntoView({behavior:"smooth"});
 
 try{
-
 const result=await apiRequest("/api/listings/mine");
 const ads=result.listings || [];
 
@@ -797,7 +590,6 @@ return;
 }
 
 ads.forEach(ad=>{
-
 const card=document.createElement("article");
 card.className="ad-card";
 
@@ -812,33 +604,32 @@ status.textContent="Status: "+ad.status;
 
 card.append(title,description,status);
 list.appendChild(card);
-
 });
 
 }catch(error){
-
-list.innerHTML='<div class="empty">'+error.message+'</div>';
-
+list.innerHTML='<div class="empty"></div>';
+list.firstChild.textContent=error.message;
+}
 }
 
-}
-document.getElementById("loginOpenBtn").addEventListener("click", function () {
-  openModal("login");
+// BUTTON EVENTS
+
+document.getElementById("loginOpenBtn").addEventListener("click",()=>{
+openModal("login");
 });
 
-document.getElementById("registerOpenBtn").addEventListener("click", function () {
-  openModal("register");
+document.getElementById("registerOpenBtn").addEventListener("click",()=>{
+openModal("register");
 });
 
-document.getElementById("getStartedBtn").addEventListener("click", function () {
-  openModal("register");
+document.getElementById("getStartedBtn").addEventListener("click",()=>{
+openModal("register");
 });
+
 // STARTUP
 
 updateUserArea();
 loadAds();
 
-</script>
-
-</body>
+</script></body>
 </html>
