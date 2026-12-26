@@ -15,7 +15,9 @@ const PORT = process.env.PORT || 3000;
 
 app.disable("x-powered-by");
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: false
+}));
 
 app.use(express.json({ limit: "2mb" }));
 
