@@ -74,10 +74,10 @@ footer{background:#211044;color:white;text-align:center;padding:30px}
 <a href="#ads">Advertisements</a>
 <a href="#features">About</a>
 </nav>
-
 <div id="authButtons">
-<button class="login" onclick="openModal('login')">Login</button>
-<button type="button" class="register" id="getStartedBtn">Get Started</button>>
+<button type="button" class="login" id="loginOpenBtn">Login</button>
+<button type="button" class="register" id="registerOpenBtn">Register</button>
+</div>>>
 
 <div id="userArea" class="hidden">
 <span id="userName"></span>
@@ -822,7 +822,17 @@ list.innerHTML='<div class="empty">'+error.message+'</div>';
 }
 
 }
+document.getElementById("loginOpenBtn").addEventListener("click", function () {
+  openModal("login");
+});
 
+document.getElementById("registerOpenBtn").addEventListener("click", function () {
+  openModal("register");
+});
+
+document.getElementById("getStartedBtn").addEventListener("click", function () {
+  openModal("register");
+});
 // STARTUP
 
 updateUserArea();
