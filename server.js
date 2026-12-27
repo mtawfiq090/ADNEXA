@@ -10,6 +10,7 @@ const path = require("path");
 const authRoutes = require("./routes/auth");
 const emailRoutes = require("./routes/email");
 const listingRoutes = require("./routes/listings");
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -47,6 +48,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/email", emailRoutes);
 app.use("/api/listings", listingRoutes);
+
 // SERVER STATUS
 app.get("/api/status", async (req, res) => {
   try {
@@ -59,6 +61,7 @@ app.get("/api/status", async (req, res) => {
       server: "online",
       database: "connected"
     });
+
   } catch (error) {
     res.status(503).json({
       success: false,
@@ -69,13 +72,6 @@ app.get("/api/status", async (req, res) => {
   }
 });
 
-// API NOT FOUND
-app.use("/api", (req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "API endpoint not found"
-  });
-});
 // ETHEREUM NETWORK STATUS
 app.get("/api/blockchain/status", async (req, res) => {
   try {
@@ -84,6 +80,7 @@ app.get("/api/blockchain/status", async (req, res) => {
     if (!rpcUrl) {
       return res.status(503).json({
         success: false,
+        application: "ADNEXA",
         network: "Ethereum Mainnet",
         message: "ETH_RPC_URL is not configured"
       });
@@ -121,11 +118,21 @@ app.get("/api/blockchain/status", async (req, res) => {
 
     res.status(503).json({
       success: false,
+      application: "ADNEXA",
       network: "Ethereum Mainnet",
       blockchain: "disconnected"
     });
   }
 });
+
+// API NOT FOUND
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API endpoint not found"
+  });
+});
+
 // ERROR HANDLER
 app.use((err, req, res, next) => {
   console.error("Server error:", err.message);
@@ -136,6 +143,7 @@ app.use((err, req, res, next) => {
   });
 });
 
+// START SERVER
 app.listen(PORT, () => {
   console.log(`ADNEXA running on port ${PORT}`);
 });
