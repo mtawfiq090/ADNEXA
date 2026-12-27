@@ -76,7 +76,56 @@ app.use("/api", (req, res) => {
     message: "API endpoint not found"
   });
 });
+// ETHEREUM NETWORK STATUS
+app.get("/api/blockchain/status", async (req, res) => {
+  try {
+    const rpcUrl = process.env.ETH_RPC_URL;
 
+    if (!rpcUrl) {
+      return res.status(503).json({
+        success: false,
+        network: "Ethereum Mainnet",
+        message: "ETH_RPC_URL is not configured"
+      });
+    }
+
+    const response = await fetch(rpcUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        method: "eth_chainId",
+        params: [],
+        id: 1
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || data.error || data.result !== "0x1") {
+      throw new Error("Ethereum connection failed");
+    }
+
+    res.json({
+      success: true,
+      application: "ADNEXA",
+      network: "Ethereum Mainnet",
+      chainId: 1,
+      blockchain: "connected"
+    });
+
+  } catch (error) {
+    console.error("Blockchain error:", error.message);
+
+    res.status(503).json({
+      success: false,
+      network: "Ethereum Mainnet",
+      blockchain: "disconnected"
+    });
+  }
+});
 // ERROR HANDLER
 app.use((err, req, res, next) => {
   console.error("Server error:", err.message);
