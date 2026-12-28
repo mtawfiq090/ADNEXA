@@ -13,10 +13,7 @@ const MANAGER = "manager";
 let bootstrap;
 
 async function ensureSuperAdmin() {
-  const email = String(process.env.ADMIN_EMAIL || "")
-    .trim()
-    .toLowerCase();
-
+  const email = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   const password = String(process.env.ADMIN_PASSWORD || "");
 
   if (!email || !password) {
@@ -31,17 +28,29 @@ async function ensureSuperAdmin() {
     throw new Error("Invalid admin email or password.");
   }
 
-  const old = await pool.query(
-    "SELECT id, role FROM users WHERE email=$1 LIMIT 1",
+  const result = await pool.query(
+    "SELECT id, role FROM users WHERE lower(email)=lower($1) LIMIT 1",
     [email]
   );
 
-  if (old.rows.length) {
-    if (old.rows[0].role !== SUPER) {
-      throw new Error(
-        "ADMIN_EMAIL already belongs to another account."
-      );
+  if (result.rows.length) {
+    const user = result.rows[0];
+
+    if (user.role !== SUPER) {
+      throw new Error("ADMIN_EMAIL belongs to a non-superadmin account.");
     }
+
+    // Synchronize the configured admin password.
+    const hash = await bcrypt.hash(password, 12);
+
+    await pool.query(
+      `UPDATE users
+       SET password_hash=$1,
+           updated_at=NOW()
+       WHERE id=$2 AND role=$3`,
+      [hash, user.id, SUPER]
+    );
+
     return;
   }
 
@@ -49,9 +58,8 @@ async function ensureSuperAdmin() {
 
   await pool.query(
     `INSERT INTO users
-    (first_name,last_name,email,password_hash,role,email_verified,status)
-    VALUES ($1,$2,$3,$4,$5,TRUE,'active')
-    ON CONFLICT(email) DO NOTHING`,
+     (first_name,last_name,email,password_hash,role,email_verified,status)
+     VALUES ($1,$2,$3,$4,$5,TRUE,'active')`,
     [
       process.env.ADMIN_FIRST_NAME || "ADNEXA",
       process.env.ADMIN_LAST_NAME || "Administrator",
@@ -60,22 +68,11 @@ async function ensureSuperAdmin() {
       SUPER
     ]
   );
-
-  const check = await pool.query(
-    "SELECT role FROM users WHERE email=$1",
-    [email]
-  );
-
-  if (!check.rows.length || check.rows[0].role !== SUPER) {
-    throw new Error("Superadmin creation failed.");
-  }
 }
 
 function auth(req, res, next) {
   const header = req.headers.authorization || "";
-  const token = header.startsWith("Bearer ")
-    ? header.slice(7)
-    : "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
 
   if (!token) {
     return res.status(401).json({
@@ -85,10 +82,7 @@ function auth(req, res, next) {
   }
 
   try {
-    req.adminUser = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
+    req.adminUser = jwt.verify(token, process.env.JWT_SECRET);
 
     if (![SUPER, MANAGER].includes(req.adminUser.role)) {
       return res.status(403).json({
@@ -119,9 +113,8 @@ function onlySuper(req, res, next) {
 
 async function logActivity(id, action, details = {}) {
   await pool.query(
-    `INSERT INTO admin_logs
-    (admin_id,action,details)
-    VALUES ($1,$2,$3::jsonb)`,
+    `INSERT INTO admin_logs (admin_id,action,details)
+     VALUES ($1,$2,$3::jsonb)`,
     [id, action, JSON.stringify(details)]
   );
 }
@@ -140,15 +133,15 @@ function fail(label, res, error) {
 router.post("/login", async (req, res) => {
   try {
     if (!bootstrap) {
-      bootstrap = ensureSuperAdmin();
+      bootstrap = ensureSuperAdmin().catch(error => {
+        bootstrap = null;
+        throw error;
+      });
     }
 
     await bootstrap;
 
-    const email = String(req.body?.email || "")
-      .trim()
-      .toLowerCase();
-
+    const email = String(req.body?.email || "").trim().toLowerCase();
     const password = String(req.body?.password || "");
 
     if (!email || !password) {
@@ -159,11 +152,11 @@ router.post("/login", async (req, res) => {
     }
 
     const q = await pool.query(
-      `SELECT id,first_name,last_name,email,
-      password_hash,role,status
-      FROM users
-      WHERE email=$1 AND role IN ($2,$3)
-      LIMIT 1`,
+      `SELECT id,first_name,last_name,email,password_hash,role,status
+       FROM users
+       WHERE lower(email)=lower($1)
+       AND role IN ($2,$3)
+       LIMIT 1`,
       [email, SUPER, MANAGER]
     );
 
@@ -183,22 +176,16 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const valid = await bcrypt.compare(
-      password,
-      user.password_hash
-    );
+    const valid = await bcrypt.compare(password, user.password_hash);
 
     if (!valid) {
       return res.status(401).json({
         success: false,
-        message: "اطلاعات ورود صحیح نیست."
+        message: "ایمیل یا رمز عبور صحیح نیست."
       });
     }
 
-    if (
-      !process.env.JWT_SECRET ||
-      process.env.JWT_SECRET.length < 32
-    ) {
+    if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
       throw new Error("JWT_SECRET must be at least 32 characters.");
     }
 
@@ -224,7 +211,6 @@ router.post("/login", async (req, res) => {
         role: user.role
       }
     });
-
   } catch (error) {
     return fail("Admin login:", res, error);
   }
@@ -236,7 +222,7 @@ router.get("/me", auth, async (req, res) => {
   try {
     const q = await pool.query(
       `SELECT id,first_name,last_name,email,role,status
-      FROM users WHERE id=$1`,
+       FROM users WHERE id=$1`,
       [req.adminUser.id]
     );
 
@@ -258,7 +244,6 @@ router.get("/me", auth, async (req, res) => {
         role: u.role
       }
     });
-
   } catch (error) {
     return fail("Admin me:", res, error);
   }
@@ -268,29 +253,22 @@ router.get("/me", auth, async (req, res) => {
 
 router.get("/dashboard", auth, async (req, res) => {
   try {
-    const [users, listings, pending] = await Promise.all([
-      pool.query(
-        "SELECT COUNT(*)::int count FROM users WHERE role='user'"
-      ),
-      pool.query(
-        "SELECT COUNT(*)::int count FROM listings"
-      ),
-      pool.query(
-        "SELECT COUNT(*)::int count FROM listings WHERE status='pending'"
-      )
+    const [users, listings, pending, admins] = await Promise.all([
+      pool.query("SELECT COUNT(*)::int count FROM users WHERE role='user'"),
+      pool.query("SELECT COUNT(*)::int count FROM listings"),
+      pool.query("SELECT COUNT(*)::int count FROM listings WHERE status='pending'"),
+      pool.query("SELECT COUNT(*)::int count FROM users WHERE role IN ('superadmin','manager')")
     ]);
-
-    const stats = {
-      users: users.rows[0].count,
-      listings: listings.rows[0].count,
-      pendingListings: pending.rows[0].count
-    };
 
     return res.json({
       success: true,
-      stats
+      stats: {
+        users: users.rows[0].count,
+        listings: listings.rows[0].count,
+        pendingListings: pending.rows[0].count,
+        admins: admins.rows[0].count
+      }
     });
-
   } catch (error) {
     return fail("Dashboard:", res, error);
   }
@@ -301,19 +279,14 @@ router.get("/dashboard", auth, async (req, res) => {
 router.get("/users", auth, async (req, res) => {
   try {
     const q = await pool.query(
-      `SELECT id,first_name,last_name,email,
-      role,status,email_verified,created_at
-      FROM users
-      WHERE role='user'
-      ORDER BY created_at DESC
-      LIMIT 200`
+      `SELECT id,first_name,last_name,email,role,status,email_verified,created_at
+       FROM users
+       WHERE role='user'
+       ORDER BY created_at DESC
+       LIMIT 200`
     );
 
-    return res.json({
-      success: true,
-      users: q.rows
-    });
-
+    return res.json({ success: true, users: q.rows });
   } catch (error) {
     return fail("Users:", res, error);
   }
@@ -324,11 +297,8 @@ router.patch("/users/:id/status", auth, async (req, res) => {
     const id = Number(req.params.id);
     const status = req.body?.status;
 
-    if (
-      !Number.isSafeInteger(id) ||
-      id < 1 ||
-      !["active", "suspended"].includes(status)
-    ) {
+    if (!Number.isSafeInteger(id) || id < 1 ||
+        !["active", "suspended"].includes(status)) {
       return res.status(400).json({
         success: false,
         message: "وضعیت نامعتبر است."
@@ -336,10 +306,9 @@ router.patch("/users/:id/status", auth, async (req, res) => {
     }
 
     const q = await pool.query(
-      `UPDATE users
-      SET status=$1,updated_at=NOW()
-      WHERE id=$2 AND role='user'
-      RETURNING id,email,status`,
+      `UPDATE users SET status=$1,updated_at=NOW()
+       WHERE id=$2 AND role='user'
+       RETURNING id,email,status`,
       [status, id]
     );
 
@@ -350,17 +319,12 @@ router.patch("/users/:id/status", auth, async (req, res) => {
       });
     }
 
-    await logActivity(
-      req.adminUser.id,
-      "user_status_changed",
-      { targetUserId: id, status }
-    );
-
-    return res.json({
-      success: true,
-      user: q.rows[0]
+    await logActivity(req.adminUser.id, "user_status_changed", {
+      targetUserId: id,
+      status
     });
 
+    return res.json({ success: true, user: q.rows[0] });
   } catch (error) {
     return fail("User status:", res, error);
   }
@@ -371,20 +335,15 @@ router.patch("/users/:id/status", auth, async (req, res) => {
 router.get("/listings", auth, async (req, res) => {
   try {
     const q = await pool.query(
-      `SELECT l.id,l.title,l.description,l.status,
-      l.country,l.city,l.created_at,
-      u.email AS owner_email
-      FROM listings l
-      LEFT JOIN users u ON u.id=l.user_id
-      ORDER BY l.created_at DESC
-      LIMIT 200`
+      `SELECT l.id,l.title,l.description,l.status,l.country,l.city,l.created_at,
+       u.email AS owner_email
+       FROM listings l
+       LEFT JOIN users u ON u.id=l.user_id
+       ORDER BY l.created_at DESC
+       LIMIT 200`
     );
 
-    return res.json({
-      success: true,
-      listings: q.rows
-    });
-
+    return res.json({ success: true, listings: q.rows });
   } catch (error) {
     return fail("Listings:", res, error);
   }
@@ -395,11 +354,8 @@ router.patch("/listings/:id/status", auth, async (req, res) => {
     const id = Number(req.params.id);
     const status = req.body?.status;
 
-    if (
-      !Number.isSafeInteger(id) ||
-      id < 1 ||
-      !["approved", "rejected", "pending"].includes(status)
-    ) {
+    if (!Number.isSafeInteger(id) || id < 1 ||
+        !["approved", "rejected", "pending"].includes(status)) {
       return res.status(400).json({
         success: false,
         message: "وضعیت آگهی نامعتبر است."
@@ -407,10 +363,9 @@ router.patch("/listings/:id/status", auth, async (req, res) => {
     }
 
     const q = await pool.query(
-      `UPDATE listings
-      SET status=$1
-      WHERE id=$2
-      RETURNING id,title,status`,
+      `UPDATE listings SET status=$1
+       WHERE id=$2
+       RETURNING id,title,status`,
       [status, id]
     );
 
@@ -421,17 +376,12 @@ router.patch("/listings/:id/status", auth, async (req, res) => {
       });
     }
 
-    await logActivity(
-      req.adminUser.id,
-      "listing_status_changed",
-      { listingId: id, status }
-    );
-
-    return res.json({
-      success: true,
-      listing: q.rows[0]
+    await logActivity(req.adminUser.id, "listing_status_changed", {
+      listingId: id,
+      status
     });
 
+    return res.json({ success: true, listing: q.rows[0] });
   } catch (error) {
     return fail("Listing status:", res, error);
   }
@@ -443,27 +393,23 @@ router.get("/activity", auth, async (req, res) => {
   try {
     const q = req.adminUser.role === SUPER
       ? await pool.query(
-          `SELECT a.id,a.admin_id,a.action,
-          a.details,a.created_at,u.email AS admin_email
-          FROM admin_logs a
-          LEFT JOIN users u ON u.id=a.admin_id
-          ORDER BY a.created_at DESC
-          LIMIT 300`
+          `SELECT a.id,a.admin_id,a.action,a.details,a.created_at,
+           u.email AS admin_email
+           FROM admin_logs a
+           LEFT JOIN users u ON u.id=a.admin_id
+           ORDER BY a.created_at DESC
+           LIMIT 300`
         )
       : await pool.query(
           `SELECT id,admin_id,action,details,created_at
-          FROM admin_logs
-          WHERE admin_id=$1
-          ORDER BY created_at DESC
-          LIMIT 100`,
+           FROM admin_logs
+           WHERE admin_id=$1
+           ORDER BY created_at DESC
+           LIMIT 100`,
           [req.adminUser.id]
         );
 
-    return res.json({
-      success: true,
-      activities: q.rows
-    });
-
+    return res.json({ success: true, activities: q.rows });
   } catch (error) {
     return fail("Activity:", res, error);
   }
@@ -474,19 +420,14 @@ router.get("/activity", auth, async (req, res) => {
 router.get("/managers", auth, onlySuper, async (req, res) => {
   try {
     const q = await pool.query(
-      `SELECT id,first_name,last_name,email,
-      role,status,created_at
-      FROM users
-      WHERE role IN ($1,$2)
-      ORDER BY created_at DESC`,
+      `SELECT id,first_name,last_name,email,role,status,created_at
+       FROM users
+       WHERE role IN ($1,$2)
+       ORDER BY created_at DESC`,
       [SUPER, MANAGER]
     );
 
-    return res.json({
-      success: true,
-      managers: q.rows
-    });
-
+    return res.json({ success: true, managers: q.rows });
   } catch (error) {
     return fail("Managers:", res, error);
   }
@@ -499,12 +440,9 @@ router.post("/managers", auth, onlySuper, async (req, res) => {
     const email = String(req.body?.email || "").trim().toLowerCase();
     const password = String(req.body?.password || "");
 
-    if (
-      !first ||
-      !last ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      password.length < 12
-    ) {
+    if (!first || !last ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        password.length < 12 || password.length > 128) {
       return res.status(400).json({
         success: false,
         message: "نام، ایمیل معتبر و رمز حداقل ۱۲ کاراکتری لازم است."
@@ -515,24 +453,21 @@ router.post("/managers", auth, onlySuper, async (req, res) => {
 
     const q = await pool.query(
       `INSERT INTO users
-      (first_name,last_name,email,password_hash,
-      email_verified,role,status)
-      VALUES ($1,$2,$3,$4,TRUE,$5,'active')
-      RETURNING id,first_name,last_name,email,role,status`,
+       (first_name,last_name,email,password_hash,email_verified,role,status)
+       VALUES ($1,$2,$3,$4,TRUE,$5,'active')
+       RETURNING id,first_name,last_name,email,role,status`,
       [first, last, email, hash, MANAGER]
     );
 
-    await logActivity(
-      req.adminUser.id,
-      "manager_created",
-      { managerId: q.rows[0].id, email }
-    );
+    await logActivity(req.adminUser.id, "manager_created", {
+      managerId: q.rows[0].id,
+      email
+    });
 
     return res.status(201).json({
       success: true,
       manager: q.rows[0]
     });
-
   } catch (error) {
     if (error.code === "23505") {
       return res.status(409).json({
@@ -550,11 +485,8 @@ router.patch("/managers/:id/status", auth, onlySuper, async (req, res) => {
     const id = Number(req.params.id);
     const status = req.body?.status;
 
-    if (
-      !Number.isSafeInteger(id) ||
-      id < 1 ||
-      !["active", "suspended"].includes(status)
-    ) {
+    if (!Number.isSafeInteger(id) || id < 1 ||
+        !["active", "suspended"].includes(status)) {
       return res.status(400).json({
         success: false,
         message: "وضعیت نامعتبر است."
@@ -569,10 +501,9 @@ router.patch("/managers/:id/status", auth, onlySuper, async (req, res) => {
     }
 
     const q = await pool.query(
-      `UPDATE users
-      SET status=$1,updated_at=NOW()
-      WHERE id=$2 AND role=$3
-      RETURNING id,email,status`,
+      `UPDATE users SET status=$1,updated_at=NOW()
+       WHERE id=$2 AND role=$3
+       RETURNING id,email,status`,
       [status, id, MANAGER]
     );
 
@@ -583,17 +514,12 @@ router.patch("/managers/:id/status", auth, onlySuper, async (req, res) => {
       });
     }
 
-    await logActivity(
-      req.adminUser.id,
-      "manager_status_changed",
-      { managerId: id, status }
-    );
-
-    return res.json({
-      success: true,
-      manager: q.rows[0]
+    await logActivity(req.adminUser.id, "manager_status_changed", {
+      managerId: id,
+      status
     });
 
+    return res.json({ success: true, manager: q.rows[0] });
   } catch (error) {
     return fail("Manager status:", res, error);
   }
