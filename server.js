@@ -10,8 +10,8 @@ const path = require("path");
 const authRoutes = require("./routes/auth");
 const emailRoutes = require("./routes/email");
 const listingRoutes = require("./routes/listings");
-const adminRoutes = require("./routes/admin");
 
+const adminRoutes = require("./routes/admin/admin");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
