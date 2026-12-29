@@ -12,6 +12,7 @@ const emailRoutes = require("./routes/email");
 const listingRoutes = require("./routes/listings");
 
 const adminRoutes = require("./routes/admin/admin");
+const paymentRoutes = require("./routes/payments");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
