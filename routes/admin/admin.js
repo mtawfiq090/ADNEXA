@@ -386,6 +386,45 @@ router.patch("/listings/:id/status", auth, async (req, res) => {
     return fail("Listing status:", res, error);
   }
 });
+/* PAYMENTS */
+
+router.get("/payments", auth, onlySuper, async (req, res) => {
+  try {
+    const q = await pool.query(
+      `SELECT
+        p.id AS payment_id,
+        p.order_id,
+        p.network,
+        p.currency,
+        p.amount,
+        p.wallet_address,
+        p.transaction_hash,
+        p.status AS payment_status,
+        p.confirmed_at,
+        p.created_at,
+        o.user_id,
+        o.amount_usd,
+        o.status AS order_status,
+        u.email AS buyer_email,
+        ap.name AS plan_name
+       FROM payments p
+       JOIN orders o ON o.id = p.order_id
+       LEFT JOIN users u ON u.id = o.user_id
+       LEFT JOIN ad_plans ap ON ap.id = o.plan_id
+       ORDER BY p.created_at DESC
+       LIMIT 200`
+    );
+
+    return res.json({
+      success: true,
+      total: q.rows.length,
+      payments: q.rows
+    });
+
+  } catch (error) {
+    return fail("Admin payments:", res, error);
+  }
+});
 
 /* ACTIVITY */
 
