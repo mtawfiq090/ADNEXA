@@ -61,6 +61,7 @@ function setPage(name) {
     users: "مدیریت کاربران",
     listings: "مدیریت آگهی‌ها",
     activity: "گزارش و فعالیت‌ها",
+    payments: "مدیریت پرداخت‌ها",
     managers: "مدیریت مدیران"
   };
 
@@ -70,6 +71,7 @@ function setPage(name) {
   if (name === "dashboard") loadDashboard();
   if (name === "users") loadUsers();
   if (name === "listings") loadListings();
+  if (name === "payments") loadPayments();
   if (name === "activity") loadActivity();
   if (name === "managers") loadManagers();
 }
@@ -246,7 +248,28 @@ async function loadListings() {
     showNotice(error.message);
   }
 }
+/* PAYMENTS */
 
+async function loadPayments() {
+  try {
+    const d = await request("/payments");
+
+    $("paymentsRows").innerHTML = d.payments.map(p => `
+      <tr>
+        <td>${esc(p.buyer_email || "—")}</td>
+        <td>${esc(p.plan_name || "—")}</td>
+        <td>${esc(p.amount_usd)}</td>
+        <td>${esc(p.amount)}</td>
+        <td>${esc(p.payment_status)}</td>
+        <td>${esc(p.transaction_hash || "—")}</td>
+        <td>${date(p.created_at)}</td>
+      </tr>
+    `).join("") || emptyRow(7);
+
+  } catch (error) {
+    showNotice(error.message);
+  }
+}
 /* ACTIVITY */
 
 async function loadActivity() {
@@ -348,6 +371,7 @@ $("managerForm").addEventListener("submit", async event => {
 $("reloadUsers").addEventListener("click", loadUsers);
 $("reloadListings").addEventListener("click", loadListings);
 $("reloadActivity").addEventListener("click", loadActivity);
+$("reloadPayments").addEventListener("click", loadPayments);
 
 /* HELPERS */
 
