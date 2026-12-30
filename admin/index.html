@@ -30,6 +30,31 @@
        <button data-page="listings">▤ <span>آگهی‌ها</span></button>
 
 <button data-page="payments">💳 <span>پرداخت‌ها</span></button>
+       <section id="page-payments" class="page hidden">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>مدیریت پرداخت‌ها</h2>
+      <button class="ghost" id="reloadPayments">بروزرسانی</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>خریدار</th>
+            <th>پلن</th>
+            <th>مبلغ دلار</th>
+            <th>مبلغ USDT</th>
+            <th>وضعیت</th>
+            <th>شناسه تراکنش</th>
+            <th>تاریخ</th>
+          </tr>
+        </thead>
+        <tbody id="paymentsRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section> 
 
 <button data-page="activity">◷ <span>فعالیت‌ها و گزارش من</span></button> 
         <button data-page="dashboard" class="active">▦ <span>داشبورد</span></button>
