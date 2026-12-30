@@ -1,89 +1,286 @@
 <!doctype html>
+
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#111827">
+  <meta name="description" content="ADNEXA Secure Administration Panel">
   <title>ADNEXA | پنل مدیریت</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <main id="loginView" class="login-wrap">
+<body>  <!-- LOGIN -->  <main id="loginView" class="login-wrap">
     <section class="login-card">
       <div class="brand-mark">A</div>
       <p class="eyebrow">ADVERTISING WITHOUT BORDERS</p>
       <h1>مدیریت ADNEXA</h1>
-      <p class="muted">ورود امن مدیر اصلی و مدیران مجاز</p>
-      <form id="loginForm">
-        <label>ایمیل<input id="email" type="email" autocomplete="username" required></label>
-        <label>رمز عبور<input id="password" type="password" autocomplete="current-password" required></label>
-        <button class="primary" type="submit">ورود به پنل</button>
-        <p id="loginMessage" class="message"></p>
+      <p class="muted">ورود امن مدیر اصلی و مدیران مجاز</p>  <form id="loginForm">
+    <label>
+      ایمیل
+      <input id="email" type="email" autocomplete="username" required>
+    </label>
+
+    <label>
+      رمز عبور
+      <input id="password" type="password" autocomplete="current-password" required>
+    </label>
+
+    <button class="primary" type="submit">ورود به پنل</button>
+    <p id="loginMessage" class="message"></p>
+  </form>
+</section>
+
+  </main>  <!-- ADMIN APPLICATION -->  <div id="appView" class="app hidden"><!-- SIDEBAR -->
+<aside class="sidebar">
+
+  <div class="side-brand">
+    <span class="brand-mark small">A</span>
+    <div>
+      <b>ADNEXA</b>
+      <small>CONTROL CENTER</small>
+    </div>
+  </div>
+
+  <nav id="nav">
+    <button data-page="dashboard" class="active">
+      ▦ <span>داشبورد</span>
+    </button>
+
+    <button data-page="users">
+      ♙ <span>کاربران</span>
+    </button>
+
+    <button data-page="listings">
+      ▤ <span>آگهی‌ها</span>
+    </button>
+
+    <button data-page="payments">
+      💳 <span>پرداخت‌ها</span>
+    </button>
+
+    <button data-page="activity">
+      ◷ <span>فعالیت‌ها و گزارش من</span>
+    </button>
+
+    <button data-page="managers" data-super="1">
+      ♧ <span>مدیران</span>
+    </button>
+  </nav>
+
+  <div class="side-bottom">
+    <div id="identity"></div>
+    <button id="logout" class="logout">خروج امن</button>
+  </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+<section class="content">
+
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">CONTROL PANEL</p>
+      <h1 id="pageTitle">داشبورد</h1>
+    </div>
+    <span id="roleBadge" class="badge">مدیر</span>
+  </header>
+
+  <div id="notice" class="notice hidden"></div>
+
+  <!-- DASHBOARD -->
+  <section id="page-dashboard" class="page">
+
+    <div class="stats">
+      <article class="stat">
+        <span>کل کاربران</span>
+        <strong id="statUsers">—</strong>
+      </article>
+
+      <article class="stat">
+        <span>کل آگهی‌ها</span>
+        <strong id="statListings">—</strong>
+      </article>
+
+      <article class="stat">
+        <span>آگهی‌های در انتظار</span>
+        <strong id="statPending">—</strong>
+      </article>
+
+      <article class="stat super-only">
+        <span>تعداد مدیران</span>
+        <strong id="statAdmins">—</strong>
+      </article>
+    </div>
+
+    <div class="panel">
+      <h2>وضعیت سامانه</h2>
+      <p class="muted">
+        این داشبورد به API و دیتابیس اصلی ADNEXA متصل است.
+      </p>
+      <div class="status-line">
+        <i></i>
+        اتصال پنل به سرور
+      </div>
+    </div>
+
+  </section>
+
+  <!-- USERS -->
+  <section id="page-users" class="page hidden">
+    <div class="panel">
+
+      <div class="panel-head">
+        <h2>مدیریت کاربران</h2>
+        <button class="ghost" id="reloadUsers">بروزرسانی</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>نام</th>
+              <th>ایمیل</th>
+              <th>وضعیت</th>
+              <th>تاریخ</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="usersRows"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LISTINGS -->
+  <section id="page-listings" class="page hidden">
+    <div class="panel">
+
+      <div class="panel-head">
+        <h2>مدیریت آگهی‌ها</h2>
+        <button class="ghost" id="reloadListings">بروزرسانی</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>عنوان</th>
+              <th>مالک</th>
+              <th>موقعیت</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="listingsRows"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PAYMENTS -->
+  <section id="page-payments" class="page hidden">
+    <div class="panel">
+
+      <div class="panel-head">
+        <h2>مدیریت پرداخت‌ها</h2>
+        <button class="ghost" id="reloadPayments">بروزرسانی</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>خریدار</th>
+              <th>پلن</th>
+              <th>مبلغ دلار</th>
+              <th>مبلغ USDT</th>
+              <th>وضعیت</th>
+              <th>شناسه تراکنش</th>
+              <th>تاریخ</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsRows"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ACTIVITY -->
+  <section id="page-activity" class="page hidden">
+    <div class="panel">
+
+      <div class="panel-head">
+        <h2 id="activityHeading">گزارش و فعالیت‌ها</h2>
+        <button class="ghost" id="reloadActivity">بروزرسانی</button>
+      </div>
+
+      <p class="muted" id="activityScope"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>فعالیت</th>
+              <th>جزئیات</th>
+              <th>زمان</th>
+              <th class="super-only">مدیر</th>
+            </tr>
+          </thead>
+          <tbody id="activityRows"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MANAGERS -->
+  <section id="page-managers" class="page hidden">
+
+    <div class="panel">
+      <h2>ایجاد مدیر جدید</h2>
+
+      <form id="managerForm" class="manager-form">
+        <input name="first_name" placeholder="نام" required>
+        <input name="last_name" placeholder="نام خانوادگی" required>
+        <input name="email" type="email" placeholder="ایمیل" required>
+        <input
+          name="password"
+          type="password"
+          minlength="12"
+          placeholder="رمز عبور (حداقل ۱۲ حرف)"
+          required
+        >
+        <button class="primary" type="submit">ایجاد مدیر</button>
       </form>
-    </section>
-  </main>
-
-  <div id="appView" class="app hidden">
-    <aside class="sidebar">
-      <div class="side-brand"><span class="brand-mark small">A</span><div><b>ADNEXA</b><small>CONTROL CENTER</small></div></div>
-      <nav id="nav">
-       <button data-page="listings">▤ <span>آگهی‌ها</span></button>
-
-<button data-page="payments">💳 <span>پرداخت‌ها</span></button>
-       <section id="page-payments" class="page hidden">
-  <div class="panel">
-    <div class="panel-head">
-      <h2>مدیریت پرداخت‌ها</h2>
-      <button class="ghost" id="reloadPayments">بروزرسانی</button>
     </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>خریدار</th>
-            <th>پلن</th>
-            <th>مبلغ دلار</th>
-            <th>مبلغ USDT</th>
-            <th>وضعیت</th>
-            <th>شناسه تراکنش</th>
-            <th>تاریخ</th>
-          </tr>
-        </thead>
-        <tbody id="paymentsRows"></tbody>
-      </table>
-    </div>
-  </div>
-</section> 
+    <div class="panel">
+      <h2>فهرست مدیران</h2>
 
-<button data-page="activity">◷ <span>فعالیت‌ها و گزارش من</span></button> 
-        <button data-page="dashboard" class="active">▦ <span>داشبورد</span></button>
-        <button data-page="users">♙ <span>کاربران</span></button>
-        <button data-page="listings">▤ <span>آگهی‌ها</span></button>
-        <button data-page="activity">◷ <span>فعالیت‌ها و گزارش من</span></button>
-        <button data-page="managers" data-super="1">♧ <span>مدیران</span></button>
-      </nav>
-      <div class="side-bottom"><div id="identity"></div><button id="logout" class="logout">خروج امن</button></div>
-    </aside>
-    <section class="content">
-      <header class="topbar"><div><p class="eyebrow">CONTROL PANEL</p><h1 id="pageTitle">داشبورد</h1></div><span id="roleBadge" class="badge">مدیر</span></header>
-      <div id="notice" class="notice hidden"></div>
-      <section id="page-dashboard" class="page">
-        <div class="stats">
-          <article class="stat"><span>کل کاربران</span><strong id="statUsers">—</strong></article>
-          <article class="stat"><span>کل آگهی‌ها</span><strong id="statListings">—</strong></article>
-          <article class="stat"><span>آگهی‌های در انتظار</span><strong id="statPending">—</strong></article>
-          <article class="stat super-only"><span>تعداد مدیران</span><strong id="statAdmins">—</strong></article>
-        </div>
-        <div class="panel"><h2>وضعیت سامانه</h2><p class="muted">این داشبورد به API و دیتابیس اصلی ADNEXA متصل است.</p><div class="status-line"><i></i> اتصال پنل به سرور برقرار است</div></div>
-      </section>
-      <section id="page-users" class="page hidden"><div class="panel"><div class="panel-head"><h2>مدیریت کاربران</h2><button class="ghost" id="reloadUsers">بروزرسانی</button></div><div class="table-wrap"><table><thead><tr><th>نام</th><th>ایمیل</th><th>وضعیت</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="usersRows"></tbody></table></div></div></section>
-      <section id="page-listings" class="page hidden"><div class="panel"><div class="panel-head"><h2>مدیریت آگهی‌ها</h2><button class="ghost" id="reloadListings">بروزرسانی</button></div><div class="table-wrap"><table><thead><tr><th>عنوان</th><th>مالک</th><th>موقعیت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="listingsRows"></tbody></table></div></div></section>
-      <section id="page-activity" class="page hidden"><div class="panel"><div class="panel-head"><h2 id="activityHeading">گزارش و فعالیت‌ها</h2><button class="ghost" id="reloadActivity">بروزرسانی</button></div><p class="muted" id="activityScope"></p><div class="table-wrap"><table><thead><tr><th>فعالیت</th><th>جزئیات</th><th>زمان</th><th class="super-only">مدیر</th></tr></thead><tbody id="activityRows"></tbody></table></div></div></section>
-      <section id="page-managers" class="page hidden"><div class="panel"><h2>ایجاد مدیر جدید</h2><form id="managerForm" class="manager-form"><input name="first_name" placeholder="نام" required><input name="last_name" placeholder="نام خانوادگی" required><input name="email" type="email" placeholder="ایمیل" required><input name="password" type="password" minlength="12" placeholder="رمز عبور (حداقل ۱۲ حرف)" required><button class="primary" type="submit">ایجاد مدیر</button></form></div><div class="panel"><h2>فهرست مدیران</h2><div class="table-wrap"><table><thead><tr><th>نام</th><th>ایمیل</th><th>نقش</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="managersRows"></tbody></table></div></div></section>
-      <footer>ADNEXA · Secure Administration</footer>
-    </section>
-  </div>
-  <script src="app.js"></script>
-</body>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>نام</th>
+              <th>ایمیل</th>
+              <th>نقش</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="managersRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <footer>ADNEXA · Secure Administration</footer>
+
+</section>
+
+  </div>  <script src="app.js"></script></body>
 </html>
