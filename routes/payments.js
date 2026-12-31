@@ -46,7 +46,7 @@ function authenticate(req, res, next) {
 
 // RPC REQUEST
 async function rpc(method, params = []) {
-  const url = process.env.ETH_RPC_URL;
+  const url = process.env.ETHEREUM_RPC_URL;
 
   if (!url) {
     throw new Error("Ethereum RPC is not configured");
