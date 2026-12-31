@@ -723,7 +723,37 @@ router.post("/verify", authenticate, async (req, res) => {
     client.release();
   }
 });
+// ETHEREUM RPC HEALTH CHECK
+router.get("/rpc-status", async (req, res) => {
+  try {
+    const chainId = await rpc("eth_chainId");
+    const blockNumber = await rpc("eth_blockNumber");
 
+    if (BigInt(chainId) !== 1n) {
+      return res.status(503).json({
+        success: false,
+        message: "Wrong Ethereum network"
+      });
+    }
+
+    return res.json({
+      success: true,
+      network: "Ethereum Mainnet",
+      chain_id: Number(BigInt(chainId)),
+      latest_block: Number(BigInt(blockNumber)),
+      rpc_status: "connected"
+    });
+
+  } catch (error) {
+    console.error("RPC STATUS ERROR:", error);
+
+    return res.status(503).json({
+      success: false,
+      rpc_status: "disconnected",
+      message: "Ethereum RPC connection failed"
+    });
+  }
+});
 // USER PAYMENT HISTORY
 router.get("/history", authenticate, async (req, res) => {
   try {
