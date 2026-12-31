@@ -254,9 +254,9 @@ router.post("/orders", authenticate, async (req, res) => {
     }
 
     await client.query(
-      "SELECT pg_advisory_xact_lock($1::bigint, $2::bigint)",
-      [userId, planId]
-    );
+  "SELECT pg_advisory_xact_lock(hashtextextended($1::text || ':' || $2::text, 0))",
+  [userId, planId]
+);
 
     const existing = await client.query(
       `SELECT o.id
