@@ -169,13 +169,68 @@ router.post("/orders", authenticate, async (req, res) => {
       }
     }
 
-    const orderResult = await client.query(
-      `INSERT INTO orders
-       (user_id, plan_id, listing_id, amount_usd, status)
-       VALUES ($1, $2, $3, $4, 'pending')
-       RETURNING id, amount_usd, status`,
-      [userId, plan.id, listingId, plan.price_usd]
+    // Prevent duplicate pending orders
+const lockKey = `${userId}:${plan.id}:${listingId ?? "null"}`;
+
+await client.query(
+  `SELECT pg_advisory_xact_lock(hashtext($1))`,
+  [lockKey]
+);
+
+const existingResult = await client.query(
+  `SELECT
+     o.id,
+     o.amount_usd,
+     o.status,
+     p.id AS payment_id
+   FROM orders o
+   LEFT JOIN payments p ON p.order_id = o.id
+   WHERE o.user_id = $1
+     AND o.plan_id = $2
+     AND o.listing_id IS NOT DISTINCT FROM $3
+     AND o.status = 'pending'
+     AND (p.status = 'pending' OR p.id IS NULL)
+   ORDER BY o.id DESC
+   LIMIT 1
+   FOR UPDATE OF o`,
+  [userId, plan.id, listingId]
+);
+
+let order;
+let reused = false;
+
+if (existingResult.rows.length) {
+  order = existingResult.rows[0];
+  reused = true;
+
+  if (!order.payment_id) {
+    await client.query(
+      `INSERT INTO payments
+       (order_id, network, currency, amount,
+        wallet_address, status)
+       VALUES ($1, 'Ethereum ERC20', 'USDT', $2, $3, 'pending')`,
+      [order.id, plan.price_usd, receiver]
     );
+  }
+} else {
+  const orderResult = await client.query(
+    `INSERT INTO orders
+     (user_id, plan_id, listing_id, amount_usd, status)
+     VALUES ($1, $2, $3, $4, 'pending')
+     RETURNING id, amount_usd, status`,
+    [userId, plan.id, listingId, plan.price_usd]
+  );
+
+  order = orderResult.rows[0];
+
+  await client.query(
+    `INSERT INTO payments
+     (order_id, network, currency, amount,
+      wallet_address, status)
+     VALUES ($1, 'Ethereum ERC20', 'USDT', $2, $3, 'pending')`,
+    [order.id, plan.price_usd, receiver]
+  );
+}
 
     const order = orderResult.rows[0];
 
