@@ -213,13 +213,6 @@ if (existingResult.rows.length) {
     );
   }
 } else {
-  const orderResult = await client.query(
-    `INSERT INTO orders
-     (user_id, plan_id, listing_id, amount_usd, status)
-     VALUES ($1, $2, $3, $4, 'pending')
-     RETURNING id, amount_usd, status`,
-    [userId, plan.id, listingId, plan.price_usd]
-  );
 
   order = orderResult.rows[0];
 
